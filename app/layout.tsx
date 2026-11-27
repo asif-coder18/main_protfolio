@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { CustomCursor } from "@/components/CustomCursor";
 import { ScrollProgress } from "@/components/ScrollProgress";
 import { DynamicFavicon } from "@/components/DynamicFavicon";
+import { getDatabases, DATABASE_ID, COLLECTIONS, Query } from "@/lib/appwrite";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -16,38 +17,47 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "Asiful Maula Abir | Frontend Developer & Next.js Specialist",
-  description:
-    "Frontend developer specializing in Next.js, React, and modern web technologies. I build fast, responsive, and user-friendly web applications.",
-  keywords: [
-    "Asiful Maula Abir",
-    "Frontend Developer",
-    "Next.js Specialist",
-    "React",
-    "TypeScript",
-    "Tailwind CSS",
-    "Web Developer",
-  ],
-  authors: [{ name: "Asiful Maula Abir" }],
-  openGraph: {
-    title: "Asiful Maula Abir | Frontend Developer",
-    description:
-      "Frontend developer specializing in Next.js and modern web technologies. I build fast, responsive, and user-friendly web applications.",
-    type: "website",
-    locale: "en_US",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Asiful Maula Abir | Frontend Developer",
-    description:
-      "Frontend developer specializing in Next.js and modern web technologies.",
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-};
+async function getAboutMeta(): Promise<{ name: string; title: string; tagline: string }> {
+  try {
+    const db = getDatabases();
+    const result = await db.listDocuments(DATABASE_ID, COLLECTIONS.ABOUT, [Query.limit(1)]);
+    if (result.total === 0) throw new Error("No data");
+    const doc = result.documents[0] as Record<string, unknown>;
+    return {
+      name: (doc.name as string) || "Asiful Maula Abir",
+      title: (doc.title as string) || "Frontend Developer",
+      tagline: (doc.tagline as string) || "I build fast, responsive, and user-friendly web applications.",
+    };
+  } catch {
+    return { name: "Asiful Maula Abir", title: "Frontend Developer", tagline: "I build fast, responsive, and user-friendly web applications." };
+  }
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { name, title, tagline } = await getAboutMeta();
+  const fullTitle = `${name} | ${title}`;
+  return {
+    title: fullTitle,
+    description: tagline,
+    keywords: [name, title, "Next.js Specialist", "React", "TypeScript", "Tailwind CSS", "Web Developer"],
+    authors: [{ name }],
+    openGraph: {
+      title: fullTitle,
+      description: tagline,
+      type: "website",
+      locale: "en_US",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: fullTitle,
+      description: tagline,
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
+  };
+}
 
 export default function RootLayout({
   children,
