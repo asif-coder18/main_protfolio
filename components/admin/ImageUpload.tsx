@@ -10,6 +10,8 @@ interface ImageUploadProps {
   accept?: string;
   label?: string;
   aspectRatio?: number;
+  showUrlInput?: boolean;
+  autoCrop?: boolean;
 }
 
 // Client-side image compression helper for non-cropped or fallback uploads
@@ -66,12 +68,97 @@ async function optimizeImageFile(file: File, maxWidth = 2560, quality = 0.9): Pr
   });
 }
 
+async function trimImageBorders(file: File): Promise<File> {
+  if (!file.type.startsWith("image/") || file.type === "image/svg+xml" || file.type === "image/gif") {
+    return file;
+  }
+
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const image = new Image();
+      image.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        const context = canvas.getContext("2d");
+        if (!context) return resolve(file);
+
+        context.drawImage(image, 0, 0);
+        const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+        const { data, width, height } = pixels;
+        const corner = [data[0], data[1], data[2]];
+        const isBackground = (x: number, y: number) => {
+          const index = (y * width + x) * 4;
+          const distance = Math.abs(data[index] - corner[0])
+            + Math.abs(data[index + 1] - corner[1])
+            + Math.abs(data[index + 2] - corner[2]);
+          return data[index + 3] < 12 || distance < 45;
+        };
+        const clearLine = (start: number, end: number, horizontal: boolean, reverse = false) => {
+          let clear = 0;
+          const step = Math.max(1, Math.floor((horizontal ? width : height) / 160));
+          for (let offset = start; offset < end; offset += step) {
+            const position = reverse
+              ? (horizontal ? height : width) - 1 - offset
+              : offset;
+            let background = 0;
+            const length = horizontal ? width : height;
+            for (let other = 0; other < length; other += step) {
+              if (horizontal ? isBackground(other, position) : isBackground(position, other)) background++;
+            }
+            if (background / Math.ceil(length / step) > 0.985) clear++;
+            else break;
+          }
+          return clear;
+        };
+
+        const left = clearLine(0, Math.floor(width * 0.2), false);
+        const right = clearLine(0, Math.floor(width * 0.2), false, true);
+        const top = clearLine(0, Math.floor(height * 0.2), true);
+        const bottom = clearLine(0, Math.floor(height * 0.2), true, true);
+        const cropX = Math.min(left, Math.floor(width * 0.15));
+        const cropY = Math.min(top, Math.floor(height * 0.15));
+        const cropWidth = width - cropX - Math.min(right, Math.floor(width * 0.15));
+        const cropHeight = height - cropY - Math.min(bottom, Math.floor(height * 0.15));
+
+        if (cropWidth < width * 0.7 || cropHeight < height * 0.7) return resolve(file);
+
+        const cropped = document.createElement("canvas");
+        cropped.width = cropWidth;
+        cropped.height = cropHeight;
+        cropped.getContext("2d")?.drawImage(
+          canvas,
+          cropX,
+          cropY,
+          cropWidth,
+          cropHeight,
+          0,
+          0,
+          cropWidth,
+          cropHeight
+        );
+        cropped.toBlob((blob) => {
+          if (!blob) return resolve(file);
+          resolve(new File([blob], file.name.replace(/\.[^/.]+$/, ".webp"), { type: "image/webp" }));
+        }, "image/webp", 0.95);
+      };
+      image.onerror = () => resolve(file);
+      image.src = event.target?.result as string;
+    };
+    reader.onerror = () => resolve(file);
+    reader.readAsDataURL(file);
+  });
+}
+
 export function ImageUpload({
   currentUrl,
   onUpload,
   accept = "image/*",
   label = "Upload Image",
   aspectRatio,
+  showUrlInput = true,
+  autoCrop = false,
 }: ImageUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -91,8 +178,8 @@ export function ImageUpload({
     setUploading(true);
 
     try {
-      // Auto-compress large images if needed
-      const fileToUpload = await optimizeImageFile(file);
+      const preparedFile = autoCrop ? await trimImageBorders(file) : file;
+      const fileToUpload = await optimizeImageFile(preparedFile);
 
       const formData = new FormData();
       formData.append("file", fileToUpload);
@@ -114,7 +201,7 @@ export function ImageUpload({
   const handleSelectFile = (file: File) => {
     const isImg = file.type.startsWith("image/") && file.type !== "image/svg+xml";
 
-    if (isImg) {
+    if (isImg && !autoCrop) {
       const reader = new FileReader();
       reader.onload = (e) => {
         setCropperSrc(e.target?.result as string);
@@ -246,20 +333,21 @@ export function ImageUpload({
         />
       </div>
 
-      {/* Manual URL input */}
-      <div className="flex items-center gap-2">
-        <span className="text-xs text-gray-500 shrink-0">or enter URL:</span>
-        <input
-          type="text"
-          value={preview}
-          onChange={(e) => {
-            setPreview(e.target.value);
-            onUpload(e.target.value);
-          }}
-          placeholder="https://..."
-          className="flex-1 px-3 py-1.5 rounded-lg border border-gray-800 bg-gray-950 text-sm text-gray-300 focus:outline-none focus:border-indigo-500/60 transition-colors"
-        />
-      </div>
+      {showUrlInput && (
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-gray-500 shrink-0">or enter URL:</span>
+          <input
+            type="text"
+            value={preview}
+            onChange={(e) => {
+              setPreview(e.target.value);
+              onUpload(e.target.value);
+            }}
+            placeholder="https://..."
+            className="flex-1 px-3 py-1.5 rounded-lg border border-gray-800 bg-gray-950 text-sm text-gray-300 focus:outline-none focus:border-indigo-500/60 transition-colors"
+          />
+        </div>
+      )}
 
       {error && <p className="text-xs font-semibold text-red-400 bg-red-500/10 p-2 rounded-lg border border-red-500/20">{error}</p>}
 

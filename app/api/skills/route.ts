@@ -86,7 +86,10 @@ export async function PUT(req: NextRequest) {
       await Promise.all(existing.documents.map((d) => db.deleteDocument(DATABASE_ID, COLLECTIONS.SKILL_CATEGORIES, d.$id)));
       await Promise.all(
         categories.map((cat: Record<string, unknown>) => {
-          const { _id, createdAt, updatedAt, ...rest } = cat;
+          const rest = { ...cat };
+          delete rest._id;
+          delete rest.createdAt;
+          delete rest.updatedAt;
           return db.createDocument(DATABASE_ID, COLLECTIONS.SKILL_CATEGORIES, ID.unique(), {
             ...rest,
             skills: Array.isArray(rest.skills) ? JSON.stringify(rest.skills) : rest.skills ?? "[]",
@@ -101,7 +104,13 @@ export async function PUT(req: NextRequest) {
       await Promise.all(existing.documents.map((d) => db.deleteDocument(DATABASE_ID, COLLECTIONS.TECH_ICONS, d.$id)));
       await Promise.all(
         techIcons.map((iconData: any) => {
-          const { _id, createdAt, updatedAt, icon, symbol, ...rest } = iconData;
+          const { icon, symbol } = iconData;
+          const rest = { ...iconData };
+          delete rest._id;
+          delete rest.createdAt;
+          delete rest.updatedAt;
+          delete rest.icon;
+          delete rest.symbol;
           return db.createDocument(DATABASE_ID, COLLECTIONS.TECH_ICONS, ID.unique(), {
             ...rest,
             symbol: icon || symbol || "",

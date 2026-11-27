@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getDatabases, DATABASE_ID, COLLECTIONS, Query, normalise, parseJson } from "@/lib/appwrite";
 import { requireAuth, unauthorizedResponse } from "@/lib/auth";
 
+export const dynamic = "force-dynamic";
+
 function deserialise(doc: Record<string, unknown>) {
   const extra = parseJson<Record<string, any>>(doc.extraData as string, {});
   return {
@@ -24,8 +26,12 @@ export async function GET() {
   try {
     const db = getDatabases();
     const result = await db.listDocuments(DATABASE_ID, COLLECTIONS.ABOUT, [Query.limit(1)]);
-    if (result.total === 0) return NextResponse.json({});
-    return NextResponse.json(deserialise(result.documents[0] as Record<string, unknown>));
+    if (result.total === 0) {
+      return NextResponse.json({}, { headers: { "Cache-Control": "no-store" } });
+    }
+    return NextResponse.json(deserialise(result.documents[0] as Record<string, unknown>), {
+      headers: { "Cache-Control": "no-store, max-age=0" },
+    });
   } catch (err) {
     console.error(err);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
@@ -44,12 +50,22 @@ export async function PUT(req: NextRequest) {
     const {
       githubUrl, linkedinUrl, statusBadge, stats, highlights,
       floatingBadge1, floatingBadge2, emailAddress, resumeUrl, profileImage2,
-      _id, createdAt, updatedAt, ...rest
+      sectionBadge, sectionHeading, sectionHighlight, sectionDescription,
     } = body;
+    const rest = { ...body };
+    for (const key of [
+      "githubUrl", "linkedinUrl", "statusBadge", "stats", "highlights",
+      "floatingBadge1", "floatingBadge2", "emailAddress", "resumeUrl",
+      "profileImage2", "sectionBadge", "sectionHeading", "sectionHighlight",
+      "sectionDescription", "_id", "createdAt", "updatedAt",
+    ]) {
+      delete rest[key];
+    }
 
     const extraData = JSON.stringify({
       githubUrl, linkedinUrl, statusBadge, stats, highlights,
-      floatingBadge1, floatingBadge2, emailAddress, resumeUrl, profileImage2
+      floatingBadge1, floatingBadge2, emailAddress, resumeUrl, profileImage2,
+      sectionBadge, sectionHeading, sectionHighlight, sectionDescription,
     });
 
     const payload = {

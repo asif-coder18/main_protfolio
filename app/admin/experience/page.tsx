@@ -337,7 +337,7 @@ export default function ExperienceAdminPage() {
               <ExperienceForm key={exp._id} exp={editing!} onSave={handleSave} onCancel={() => setEditing(null)} />
             ) : (
               <div key={exp._id} className="bg-gray-900 border border-gray-800 hover:border-gray-700 rounded-2xl p-5 flex items-start gap-4 transition-colors">
-                <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${exp.type === "work" ? "bg-indigo-500/10" : "bg-purple-500/10"}`}>
+                <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${exp.type === "work" ? "bg-indigo-500/10" : "bg-purple-500/10"}`}>
                   {exp.type === "work"
                     ? <Briefcase size={15} className="text-indigo-400" />
                     : <GraduationCap size={15} className="text-purple-400" />}
@@ -345,7 +345,7 @@ export default function ExperienceAdminPage() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-0.5">
                     <h3 className="font-semibold text-white text-sm truncate">{exp.title}</h3>
-                    {exp.current && <span className="text-xs px-2 py-0.5 rounded-full bg-green-500/10 text-green-400 border border-green-500/20 flex-shrink-0">Current</span>}
+                    {exp.current && <span className="text-xs px-2 py-0.5 rounded-full bg-green-500/10 text-green-400 border border-green-500/20 shrink-0">Current</span>}
                   </div>
                   <p className="text-xs text-indigo-400 mb-1">{exp.company}</p>
                   <p className="text-xs text-gray-500">
@@ -361,7 +361,7 @@ export default function ExperienceAdminPage() {
                     })()} · {exp.location}
                   </p>
                 </div>
-                <div className="flex items-center gap-1 flex-shrink-0">
+                <div className="flex items-center gap-1 shrink-0">
                   <button onClick={() => setEditing(exp)}
                     className="p-2 rounded-lg text-gray-500 hover:text-indigo-400 hover:bg-indigo-500/10 transition-all"><Edit2 size={14} /></button>
                   <button onClick={() => exp._id && handleDelete(exp._id)}

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Moon, Sun, Code2 } from "lucide-react";
+import { Menu, X, Moon, Sun } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
 import { Icon } from "@iconify/react";
 
@@ -70,7 +70,7 @@ export function Navbar() {
         transition={{ duration: 0.6, ease: "easeOut" }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           scrolled
-            ? "glass border-b border-[var(--border)] shadow-lg shadow-black/5"
+            ? "glass border-b border-border shadow-lg shadow-black/5"
             : "bg-transparent"
         }`}
       >
@@ -91,16 +91,19 @@ export function Navbar() {
               style={{ 
                 width: brand?.logoSize ? brand.logoSize + 8 : 32, 
                 height: brand?.logoSize ? brand.logoSize + 8 : 32,
-                backgroundColor: brand?.logoType === "image" ? "transparent" : (brand?.brandColor || "#6366f1")
+                backgroundColor: brand?.logoType === "image" ? "transparent" : (brand?.brandColor || "var(--primary)")
               }}
             >
               {brand?.logoType === "image" && brand?.logoImage ? (
-                <img 
-                  src={brand.logoImage} 
-                  alt="Logo" 
-                  style={{ height: brand.logoSize || 24, width: "auto" }} 
-                  className="object-contain"
-                />
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img 
+                    src={brand.logoImage} 
+                    alt="Logo" 
+                    style={{ height: brand.logoSize || 24, width: "auto" }} 
+                    className="object-contain"
+                  />
+                </>
               ) : (
                 <Icon 
                   icon={brand?.icon || "lucide:code-2"} 
@@ -119,7 +122,7 @@ export function Navbar() {
               <li key={link.href}>
                 <motion.button
                   onClick={() => handleNavClick(link.href)}
-                  className="px-4 py-2 rounded-lg text-sm font-medium text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--border)] transition-all duration-200"
+                  className="px-4 py-2 rounded-lg text-sm font-medium text-muted hover:text-foreground hover:bg-[var(--border)] transition-all duration-200"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                 >
@@ -134,7 +137,7 @@ export function Navbar() {
             {/* Theme toggle */}
             <motion.button
               onClick={toggleTheme}
-              className="w-9 h-9 rounded-lg flex items-center justify-center text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--border)] transition-all duration-200"
+              className="w-9 h-9 rounded-lg flex items-center justify-center text-muted hover:text-foreground hover:bg-[var(--border)] transition-all duration-200"
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               aria-label="Toggle theme"
@@ -155,7 +158,7 @@ export function Navbar() {
             {/* Mobile menu button */}
             <motion.button
               onClick={() => setMobileOpen(!mobileOpen)}
-              className="md:hidden w-9 h-9 rounded-lg flex items-center justify-center text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--border)] transition-all duration-200"
+              className="md:hidden w-9 h-9 rounded-lg flex items-center justify-center text-muted hover:text-foreground hover:bg-[var(--border)] transition-all duration-200"
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               aria-label="Toggle menu"
@@ -174,7 +177,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.2 }}
-            className="fixed top-16 left-0 right-0 z-40 glass border-b border-[var(--border)] shadow-xl md:hidden"
+            className="fixed top-16 left-0 right-0 z-40 glass border-b border-border shadow-xl md:hidden"
           >
             <ul className="max-w-6xl mx-auto px-4 py-4 flex flex-col gap-1">
               {navLinks.map((link, i) => (
@@ -186,7 +189,7 @@ export function Navbar() {
                 >
                   <button
                     onClick={() => handleNavClick(link.href)}
-                    className="w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-[var(--border)] transition-all duration-200"
+                    className="w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-muted hover:text-foreground hover:bg-[var(--border)] transition-all duration-200"
                   >
                     {link.label}
                   </button>

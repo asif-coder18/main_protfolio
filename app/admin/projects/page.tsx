@@ -233,7 +233,7 @@ function SectionSettingsPanel({ toast }: { toast: ReturnType<typeof useToast> })
                       <ChevronDown size={12} />
                     </button>
                   </div>
-                  <GripVertical size={14} className="text-gray-700 flex-shrink-0" />
+                  <GripVertical size={14} className="text-gray-700 shrink-0" />
 
                   {/* Inline edit */}
                   {editingCat?.index === i ? (
@@ -502,7 +502,7 @@ export default function ProjectsAdminPage() {
                 onCancel={() => setEditing(null)} />
             ) : (
               <div key={project._id} className="bg-gray-900 border border-gray-800 hover:border-gray-700 rounded-2xl p-5 flex items-start gap-4 transition-colors">
-                <div className="w-12 h-12 rounded-xl bg-gray-800 flex items-center justify-center text-2xl flex-shrink-0 overflow-hidden">
+                <div className="w-12 h-12 rounded-xl bg-gray-800 flex items-center justify-center text-2xl shrink-0 overflow-hidden">
                   {project.imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={project.imageUrl} alt={project.title} className="w-full h-full rounded-xl object-cover" />
@@ -513,7 +513,7 @@ export default function ProjectsAdminPage() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start gap-2 mb-1">
                     <h3 className="font-semibold text-white text-sm truncate">{project.title}</h3>
-                    {project.featured && <Star size={12} className="text-yellow-400 flex-shrink-0 mt-0.5" fill="currentColor" />}
+                    {project.featured && <Star size={12} className="text-yellow-400 shrink-0 mt-0.5" fill="currentColor" />}
                   </div>
                   <p className="text-xs text-gray-500 line-clamp-1 mb-2">{project.description}</p>
                   <div className="flex flex-wrap gap-1">
@@ -523,7 +523,7 @@ export default function ProjectsAdminPage() {
                     {project.tags.length > 4 && <span className="text-xs text-gray-500">+{project.tags.length - 4}</span>}
                   </div>
                 </div>
-                <div className="flex items-center gap-1 flex-shrink-0">
+                <div className="flex items-center gap-1 shrink-0">
                   {project.live && (
                     <a href={project.live} target="_blank" rel="noopener noreferrer"
                       className="p-2 rounded-lg text-gray-500 hover:text-indigo-400 hover:bg-indigo-500/10 transition-all">

@@ -4,7 +4,6 @@ import { verifyToken } from "@/lib/auth";
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  // Protect all /admin/* routes except /admin/login
   if (pathname.startsWith("/admin") && !pathname.startsWith("/admin/login")) {
     const token = req.cookies.get("admin_token")?.value;
 
@@ -18,7 +17,6 @@ export async function proxy(req: NextRequest) {
     }
   }
 
-  // Redirect /admin/login to /admin if already logged in
   if (pathname === "/admin/login") {
     const token = req.cookies.get("admin_token")?.value;
     if (token) {

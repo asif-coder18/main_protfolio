@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getStorage, STORAGE_BUCKET_ID, ENDPOINT, PROJECT_ID, ID } from "@/lib/appwrite";
 import { requireAuth, unauthorizedResponse } from "@/lib/auth";
+import { Permission, Role } from "node-appwrite";
 import { InputFile } from "node-appwrite/file";
 
 export async function POST(req: NextRequest) {
@@ -30,7 +31,12 @@ export async function POST(req: NextRequest) {
     const inputFile = InputFile.fromBuffer(buffer, file.name);
 
     const storage = getStorage();
-    const uploaded = await storage.createFile(STORAGE_BUCKET_ID, ID.unique(), inputFile);
+    const uploaded = await storage.createFile(
+      STORAGE_BUCKET_ID,
+      ID.unique(),
+      inputFile,
+      [Permission.read(Role.any())]
+    );
 
     // Build the public URL for the file
     const url = `${ENDPOINT}/storage/buckets/${STORAGE_BUCKET_ID}/files/${uploaded.$id}/view?project=${PROJECT_ID}`;

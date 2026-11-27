@@ -63,6 +63,9 @@ export function DynamicSections() {
     <>
       {sections
         .filter((s) => s.visible)
+        .filter((section, index, visibleSections) =>
+          visibleSections.findIndex((item) => item.id === section.id) === index
+        )
         .map((s) => {
           // Built-in section
           const Builtin = BUILTIN_MAP[s.id];

@@ -23,6 +23,9 @@ function parseCssString(css: string): React.CSSProperties {
 
 interface LoaderConfig {
   title: string;
+  titleSize: string;
+  titleWeight: string;
+  titleColor: string;
   subtitle: string;
   subtitleColor: string;
   subtitleSize: string;
@@ -44,13 +47,16 @@ interface LoaderConfig {
 // Fallback config used when no active loader is found in the database
 const FALLBACK: LoaderConfig = {
   title: "Asiful Maula Abir",
+  titleSize: "2xl",
+  titleWeight: "bold",
+  titleColor: "var(--secondary)",
   subtitle: "Frontend Developer",
-  subtitleColor: "#9ca3af",
+  subtitleColor: "var(--secondary)",
   subtitleSize: "sm",
   subtitleWeight: "normal",
   imageUrl: "/profile.jpg",
   loaderType: "progress-bar",
-  progressColor: "#8b5cf6",
+  progressColor: "var(--accent)",
   bgGradient: "",
   imageShape: "rounded-2xl",
   imageSize: 120,
@@ -118,7 +124,8 @@ export function LoadingScreen() {
       ? "bg-black"
       : cfg.template === "minimal"
       ? "bg-gray-950"
-      : "bg-[var(--background)]";
+      : "bg-background";
+  const customStyles = cfg.customCss ? parseCssString(cfg.customCss) : {};
 
   const borderRadius =
     cfg.imageShape === "rounded-full"
@@ -129,7 +136,7 @@ export function LoadingScreen() {
       ? "1.5rem"
       : "1rem";
 
-  const imageShadow = "0 20px 60px rgba(0,0,0,0.5)";
+  const imageShadow = "0 20px 60px rgba(var(--primary-rgb), 0.5)";
 
   return (
     <AnimatePresence>
@@ -145,11 +152,13 @@ export function LoadingScreen() {
           <div
             className="absolute inset-0 pointer-events-none"
             style={{
-              background: cfg.bgGradient
+              background: typeof customStyles.background === "string"
+                ? customStyles.background
+                : cfg.bgGradient
                 ? cfg.bgGradient
                 : cfg.template === "minimal"
                 ? "none"
-                : `radial-gradient(ellipse 70% 60% at 50% 40%, #8b5cf61a 0%, transparent 70%)`,
+                : "radial-gradient(ellipse 70% 60% at 50% 40%, rgba(var(--accent-rgb), 0.16) 0%, transparent 70%)",
             }}
           />
 
@@ -161,8 +170,8 @@ export function LoadingScreen() {
                 width: cfg.imageSize + 48,
                 height: cfg.imageSize + 48,
                 borderRadius,
-                boxShadow: `0 0 60px 15px #8b5cf644`,
-                border: `1px solid #8b5cf633`,
+                boxShadow: "0 0 60px 15px rgba(var(--accent-rgb), 0.27)",
+                border: "1px solid rgba(var(--accent-rgb), 0.33)",
               }}
             />
           )}
@@ -197,7 +206,7 @@ export function LoadingScreen() {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    background: `linear-gradient(135deg, #8b5cf6, #6366f1)`,
+                    background: `linear-gradient(135deg, var(--accent), var(--primary))`,
                     color: "#fff",
                     fontSize: "2rem",
                     fontWeight: 700,
@@ -216,14 +225,28 @@ export function LoadingScreen() {
               className="text-center"
             >
               <h1
-                className="text-3xl font-bold mb-1"
-                style={{ color: cfg.progressColor }}
+                className="mb-1"
+                style={{
+                  color: cfg.titleColor || cfg.progressColor,
+                  fontSize:
+                    cfg.titleSize === "lg" ? "1.125rem"
+                    : cfg.titleSize === "xl" ? "1.25rem"
+                    : cfg.titleSize === "3xl" ? "1.875rem"
+                    : cfg.titleSize === "4xl" ? "2.25rem"
+                    : "1.5rem",
+                  fontWeight:
+                    cfg.titleWeight === "normal" ? 400
+                    : cfg.titleWeight === "medium" ? 500
+                    : cfg.titleWeight === "semibold" ? 600
+                    : cfg.titleWeight === "extrabold" ? 800
+                    : 700,
+                }}
               >
                 {cfg.title}
               </h1>
               <p
                 style={{
-                  color: cfg.subtitleColor || "#9ca3af",
+                  color: cfg.subtitleColor || "var(--secondary)",
                   fontSize:
                     cfg.subtitleSize === "xs" ? "0.75rem"
                     : cfg.subtitleSize === "base" ? "1rem"
@@ -254,19 +277,19 @@ export function LoadingScreen() {
                         className="h-full rounded-full"
                         style={{
                           width: `${Math.min(progress, 100)}%`,
-                          background: `linear-gradient(90deg, #8b5cf6, #6366f1)`,
+                          background: `linear-gradient(90deg, ${cfg.progressColor}, var(--primary))`,
                         }}
                         transition={{ duration: 0.1 }}
                       />
                     </div>
                     {cfg.showPercentage && (
-                      <p className="text-xs text-[var(--muted)] text-center mt-1 tabular-nums">
+                      <p className="text-xs text-muted text-center mt-1 tabular-nums">
                         {Math.round(Math.min(progress, 100))}%
                       </p>
                     )}
                     {!cfg.showPercentage && (
                       <motion.p
-                        className="text-xs text-[var(--muted)] text-center mt-2"
+                        className="text-xs text-muted text-center mt-2"
                         animate={{ opacity: [0.5, 1, 0.5] }}
                         transition={{ duration: 1.5, repeat: Infinity }}
                       >
@@ -280,7 +303,7 @@ export function LoadingScreen() {
                   <div className="flex justify-center">
                     <div
                       className="w-4 h-4 rounded-full animate-ping"
-                      style={{ backgroundColor: "#8b5cf6" }}
+                      style={{ backgroundColor: cfg.progressColor }}
                     />
                   </div>
                 )}
@@ -290,8 +313,8 @@ export function LoadingScreen() {
                     <div
                       className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin"
                       style={{
-                        borderColor: `#8b5cf644`,
-                        borderTopColor: "#8b5cf6",
+                        borderColor: `color-mix(in srgb, ${cfg.progressColor} 27%, transparent)`,
+                        borderTopColor: cfg.progressColor,
                       }}
                     />
                   </div>
@@ -304,7 +327,7 @@ export function LoadingScreen() {
                         key={i}
                         className="w-2.5 h-2.5 rounded-full animate-bounce"
                         style={{
-                          backgroundColor: "#8b5cf6",
+                          backgroundColor: cfg.progressColor,
                           animationDelay: `${i * 0.15}s`,
                         }}
                       />
@@ -315,7 +338,7 @@ export function LoadingScreen() {
                 {cfg.loaderType === "percentage" && (
                   <p
                     className="text-center text-3xl font-bold tabular-nums"
-                    style={{ color: "#8b5cf6" }}
+                    style={{ color: cfg.progressColor }}
                   >
                     {Math.round(Math.min(progress, 100))}%
                   </p>
@@ -333,7 +356,7 @@ export function LoadingScreen() {
                   setLoading(false);
                   sessionStorage.setItem("portfolio-loaded", "true");
                 }}
-                className="text-xs text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
+                className="text-xs text-muted hover:text-foreground transition-colors"
               >
                 Skip →
               </motion.button>

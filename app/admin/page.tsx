@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
 import {
   User, Zap, FolderKanban, Briefcase, Mail, MessageSquare,
-  TrendingUp, ArrowUpRight, ExternalLink,
+  ArrowUpRight, ExternalLink,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -127,7 +127,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* View portfolio */}
-        <div className="bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-pink-500/10 border border-indigo-500/20 rounded-2xl p-6 flex items-center justify-between">
+        <div className="bg-linear-to-r from-indigo-500/10 via-purple-500/10 to-pink-500/10 border border-indigo-500/20 rounded-2xl p-6 flex items-center justify-between">
           <div>
             <h3 className="font-bold text-white mb-1">Your Portfolio is Live</h3>
             <p className="text-sm text-gray-400">Changes you make here are reflected on your public site instantly.</p>
@@ -135,7 +135,7 @@ export default function AdminDashboard() {
           <Link
             href="/"
             target="_blank"
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-semibold transition-colors flex-shrink-0"
+            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-semibold transition-colors shrink-0"
           >
             <ExternalLink size={14} />
             View Site

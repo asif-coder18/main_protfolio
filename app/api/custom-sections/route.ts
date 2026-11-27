@@ -11,7 +11,19 @@ export type BlockType =
   | "card"
   | "social"
   | "divider"
-  | "grid";
+  | "grid"
+  | "certifications";
+
+export interface Certification {
+  id: string;
+  title: string;
+  description: string;
+  issuer: string;
+  date: string;
+  credentialId?: string;
+  credentialUrl: string;
+  imageUrl?: string;
+}
 
 export interface Block {
   id: string;
@@ -41,6 +53,7 @@ export interface Block {
   // grid
   columns?: 2 | 3;
   cards?: Block[];
+  certifications?: Certification[];
 }
 
 export interface CustomSection {
@@ -56,6 +69,18 @@ export interface CustomSection {
 // ── Helpers ───────────────────────────────────────────────────────────────────
 function deserialise(doc: Record<string, unknown>): CustomSection {
   const n = normalise(doc as Parameters<typeof normalise>[0]);
+  const blocks = parseJson<Block[]>(n.blocks as string, []).map((block) => {
+    if (block.type !== "certifications") return block;
+    const rawCertifications = (block as Block & { certifications?: unknown }).certifications;
+    return {
+      ...block,
+      certifications: Array.isArray(rawCertifications)
+        ? rawCertifications as Certification[]
+        : typeof rawCertifications === "string"
+          ? parseJson<Certification[]>(rawCertifications, [])
+          : [],
+    };
+  });
   return {
     _id:       n._id,
     sectionId: String(n.sectionId ?? ""),
@@ -63,7 +88,7 @@ function deserialise(doc: Record<string, unknown>): CustomSection {
     order:     Number(n.order     ?? 99),
     visible:   n.visible !== false,
     bgColor:   String(n.bgColor   ?? ""),
-    blocks:    parseJson<Block[]>(n.blocks as string, []),
+    blocks,
   };
 }
 

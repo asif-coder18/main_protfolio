@@ -35,10 +35,6 @@ export default function BrandingPage() {
     favicon: "",
   });
 
-  useEffect(() => {
-    fetchSettings();
-  }, []);
-
   const fetchSettings = async () => {
     try {
       const res = await fetch("/api/branding");
@@ -52,6 +48,14 @@ export default function BrandingPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchSettings();
+  }, []);
+
+  useEffect(() => {
+    fetchSettings();
+  }, []);
 
   const handleSave = async () => {
     setSaving(true);
@@ -88,7 +92,7 @@ export default function BrandingPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
+      <div className="flex items-center justify-center min-h-100">
         <div className="w-8 h-8 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -99,7 +103,7 @@ export default function BrandingPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-white">Site Branding & Favicon</h1>
-          <p className="text-gray-400 mt-1">Manage your website's logo, browser tab icon (favicon), and brand identity.</p>
+          <p className="text-gray-400 mt-1">Manage your website&apos;s logo, browser tab icon (favicon), and brand identity.</p>
         </div>
         <button
           onClick={handleSave}
@@ -207,7 +211,7 @@ export default function BrandingPage() {
             </div>
 
             <div className="space-y-6">
-              <div className="p-8 bg-gray-950 border border-gray-800 rounded-[2rem] flex flex-col items-center justify-center gap-6 text-center group transition-all hover:border-indigo-500/30">
+              <div className="p-8 bg-gray-950 border border-gray-800 rounded-4xl flex flex-col items-center justify-center gap-6 text-center group transition-all hover:border-indigo-500/30">
                 <div 
                   className="w-24 h-24 rounded-3xl bg-gray-900 border border-gray-800 flex items-center justify-center shadow-2xl transition-transform group-hover:scale-105"
                   style={{ color: settings.logoType === "icon" ? settings.brandColor : "inherit" }}
@@ -364,7 +368,7 @@ export default function BrandingPage() {
                 </div>
 
                 {/* Card Preview */}
-                <div className="bg-gradient-to-br from-indigo-500/10 to-purple-600/10 border border-indigo-500/20 rounded-2xl p-6 text-center space-y-4">
+                <div className="bg-linear-to-br from-indigo-500/10 to-purple-600/10 border border-indigo-500/20 rounded-2xl p-6 text-center space-y-4">
                   <div 
                     className="w-16 h-16 mx-auto rounded-2xl bg-gray-950 border border-gray-800 flex items-center justify-center shadow-2xl shadow-indigo-500/10"
                     style={{ color: settings.brandColor }}
@@ -372,7 +376,12 @@ export default function BrandingPage() {
                     {settings.logoType === "icon" ? (
                       <Icon icon={settings.icon} width={32} height={32} />
                     ) : (
-                      settings.logoImage && <img src={settings.logoImage} alt="Logo" className="w-10 h-10 object-contain" />
+                      settings.logoImage && (
+                        <>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={settings.logoImage} alt="Logo" className="w-10 h-10 object-contain" />
+                        </>
+                      )
                     )}
                   </div>
                   <div>

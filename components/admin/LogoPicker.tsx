@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useRef } from "react";
 import { Icon } from "@iconify/react";
-import { Search, X, Check, Upload, Image as ImageIcon, Laptop, Monitor } from "lucide-react";
+import { Search, X, Check, Upload, Monitor } from "lucide-react";
 
 const TECH_ICONS = [
   { name: "Code", icon: "lucide:code-2" },
@@ -174,7 +174,7 @@ export function LogoPicker({ onSelect, onClose, selectedValue, selectedType }: L
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={onDrop}
                 onClick={() => fileInputRef.current?.click()}
-                className={`relative border-2 border-dashed rounded-[2rem] p-12 text-center cursor-pointer transition-all duration-300 flex flex-col items-center justify-center gap-4 group ${
+                className={`relative border-2 border-dashed rounded-4xl p-12 text-center cursor-pointer transition-all duration-300 flex flex-col items-center justify-center gap-4 group ${
                   uploading ? "border-indigo-500/50 bg-indigo-500/5 cursor-wait" : "border-gray-800 hover:border-indigo-500/50 hover:bg-indigo-500/5"
                 }`}
               >

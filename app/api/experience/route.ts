@@ -10,7 +10,7 @@ function deserialise(doc: Record<string, unknown>) {
   };
 }
 
-export async function GET(req: NextRequest) {
+export async function GET() {
   try {
     const db = getDatabases();
     const result = await db.listDocuments(DATABASE_ID, COLLECTIONS.EXPERIENCE, [

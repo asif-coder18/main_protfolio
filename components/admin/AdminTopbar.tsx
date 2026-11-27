@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { LogOut, Bell, Menu, X } from "lucide-react";
+import { LogOut } from "lucide-react";
 
 interface AdminTopbarProps {
   title: string;

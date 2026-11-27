@@ -92,7 +92,7 @@ export default function MessagesAdminPage() {
 
       <main className="flex-1 flex overflow-hidden" style={{ height: "calc(100vh - 64px)" }}>
         {/* Left: Message list */}
-        <div className="w-80 flex-shrink-0 border-r border-gray-800 flex flex-col">
+        <div className="w-80 shrink-0 border-r border-gray-800 flex flex-col">
           {/* Search + refresh */}
           <div className="p-3 border-b border-gray-800 flex gap-2">
             <div className="relative flex-1">
@@ -130,12 +130,12 @@ export default function MessagesAdminPage() {
                 >
                   <div className="flex items-start justify-between gap-2 mb-1">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      {!msg.read && <span className="w-2 h-2 rounded-full bg-indigo-500 flex-shrink-0" />}
+                      {!msg.read && <span className="w-2 h-2 rounded-full bg-indigo-500 shrink-0" />}
                       <span className={`text-sm font-semibold truncate ${msg.read ? "text-gray-300" : "text-white"}`}>
                         {msg.name}
                       </span>
                     </div>
-                    <span className="text-xs text-gray-600 flex-shrink-0">{timeAgo(msg.createdAt)}</span>
+                    <span className="text-xs text-gray-600 shrink-0">{timeAgo(msg.createdAt)}</span>
                   </div>
                   <p className={`text-xs truncate mb-0.5 ${msg.read ? "text-gray-600" : "text-gray-400"}`}>{msg.subject}</p>
                   <p className="text-xs text-gray-600 truncate">{msg.message}</p>

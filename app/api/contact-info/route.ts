@@ -3,9 +3,20 @@ import { getDatabases, DATABASE_ID, COLLECTIONS, Query, normalise, parseJson } f
 import { requireAuth, unauthorizedResponse } from "@/lib/auth";
 
 function deserialise(doc: Record<string, unknown>) {
+  const stored = parseJson<{
+    socialLinks?: unknown;
+    footer?: Record<string, unknown>;
+  }>(doc.socialLinks as string, {});
+  const socialLinks = Array.isArray(stored)
+    ? stored
+    : Array.isArray(stored.socialLinks)
+      ? stored.socialLinks
+      : [];
+
   return {
     ...normalise(doc as Parameters<typeof normalise>[0]),
-    socialLinks: parseJson(doc.socialLinks as string, []),
+    socialLinks,
+    ...(Array.isArray(stored) ? {} : stored.footer || {}),
   };
 }
 
@@ -29,12 +40,27 @@ export async function PUT(req: NextRequest) {
     const body = await req.json();
     const db = getDatabases();
 
-    const { _id, createdAt, updatedAt, ...rest } = body;
+    const rest = { ...body };
+    delete rest._id;
+    delete rest.createdAt;
+    delete rest.updatedAt;
+    const footer = {
+      footerDescription: typeof rest.footerDescription === "string" ? rest.footerDescription : "",
+      footerNavigation: Array.isArray(rest.footerNavigation) ? rest.footerNavigation : [],
+      footerConnectTitle: typeof rest.footerConnectTitle === "string" ? rest.footerConnectTitle : "Connect",
+      footerCopyright: typeof rest.footerCopyright === "string" ? rest.footerCopyright : "",
+    };
+    delete rest.footerDescription;
+    delete rest.footerNavigation;
+    delete rest.footerConnectTitle;
+    delete rest.footerCopyright;
+
     const payload = {
       ...rest,
-      socialLinks: Array.isArray(rest.socialLinks)
-        ? JSON.stringify(rest.socialLinks)
-        : rest.socialLinks,
+      socialLinks: JSON.stringify({
+        socialLinks: Array.isArray(rest.socialLinks) ? rest.socialLinks : [],
+        footer,
+      }),
     };
 
     const existing = await db.listDocuments(DATABASE_ID, COLLECTIONS.CONTACT_INFO, [Query.limit(1)]);

@@ -5,10 +5,9 @@ import { AdminTopbar } from "@/components/admin/AdminTopbar";
 import { ImageUpload } from "@/components/admin/ImageUpload";
 import { ToastContainer, useToast } from "@/components/admin/Toast";
 import {
-  Plus, Trash2, Edit2, X, Save, Eye, EyeOff,
-  CheckCircle, Loader2, Layers, Zap, Monitor, Pipette,
+  Plus, Trash2, Edit2, X, Save, Eye,
+  CheckCircle, Loader2, Layers, Zap, Pipette,
 } from "lucide-react";
-import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { HexColorPicker, HexColorInput } from "react-colorful";
 
@@ -17,6 +16,9 @@ interface LoaderSettings {
   _id?: string;
   name: string;
   title: string;
+  titleSize: string;
+  titleWeight: string;
+  titleColor: string;
   subtitle: string;
   subtitleColor: string;
   subtitleSize: string;
@@ -70,6 +72,9 @@ const PRESET_COLORS = [
 const emptyLoader = (): LoaderSettings => ({
   name: "My Loader",
   title: "Asiful Maula Abir",
+  titleSize: "2xl",
+  titleWeight: "bold",
+  titleColor: "#ffffff",
   subtitle: "Frontend Developer",
   subtitleColor: "#9ca3af",
   subtitleSize: "sm",
@@ -203,13 +208,6 @@ const BACKGROUND_STYLES = [
   },
 ] as const;
 
-type BackgroundStyleId = typeof BACKGROUND_STYLES[number]["id"];
-
-// Resolve a stored backgroundStyle id → CSS string
-function resolveBackgroundCss(id: string): string {
-  return BACKGROUND_STYLES.find((s) => s.id === id)?.css ?? "";
-}
-
 // ── Background Style Picker ───────────────────────────────────────────────────
 function BackgroundStylePicker({
   value,
@@ -223,7 +221,7 @@ function BackgroundStylePicker({
       {/* Current badge */}
       <div className="flex items-center gap-2">
         <div
-          className="w-8 h-8 rounded-lg border border-white/10 flex-shrink-0"
+          className="w-8 h-8 rounded-lg border border-white/10 shrink-0"
           style={{
             background:
               BACKGROUND_STYLES.find((s) => s.id === value)?.preview ?? "#111",
@@ -396,7 +394,7 @@ function GradientPicker({
       {/* Current selection badge */}
       <div className="flex items-center gap-2">
         <div
-          className="w-8 h-8 rounded-lg border border-white/10 flex-shrink-0"
+          className="w-8 h-8 rounded-lg border border-white/10 shrink-0"
           style={{
             background: value || "#111",
           }}
@@ -519,7 +517,7 @@ function GradientPicker({
                       type="color"
                       value={fromColor}
                       onChange={(e) => setFromColor(e.target.value)}
-                      className="w-8 h-8 rounded-lg border border-gray-600 bg-transparent cursor-pointer flex-shrink-0"
+                      className="w-8 h-8 rounded-lg border border-gray-600 bg-transparent cursor-pointer shrink-0"
                     />
                     <input
                       type="text"
@@ -536,7 +534,7 @@ function GradientPicker({
                       type="color"
                       value={toColor}
                       onChange={(e) => setToColor(e.target.value)}
-                      className="w-8 h-8 rounded-lg border border-gray-600 bg-transparent cursor-pointer flex-shrink-0"
+                      className="w-8 h-8 rounded-lg border border-gray-600 bg-transparent cursor-pointer shrink-0"
                     />
                     <input
                       type="text"
@@ -618,7 +616,7 @@ function TitleColorPicker({
       >
         {/* Swatch */}
         <span
-          className="w-7 h-7 rounded-lg border border-white/10 flex-shrink-0 shadow-inner"
+          className="w-7 h-7 rounded-lg border border-white/10 shrink-0 shadow-inner"
           style={{ backgroundColor: value }}
         />
         {/* Hex value */}
@@ -657,7 +655,7 @@ function TitleColorPicker({
               />
               {/* Live swatch */}
               <span
-                className="w-8 h-8 rounded-lg border border-white/10 flex-shrink-0"
+                className="w-8 h-8 rounded-lg border border-white/10 shrink-0"
                 style={{ backgroundColor: value }}
               />
             </div>
@@ -791,6 +789,7 @@ function LoaderPreview({ cfg, progress }: { cfg: LoaderSettings; progress: numbe
       : cfg.template === "minimal"
       ? "bg-gray-950"
       : "bg-gray-950";
+  const customStyles = cfg.customCss ? parseCssString(cfg.customCss) : {};
 
   return (
     <div
@@ -802,9 +801,11 @@ function LoaderPreview({ cfg, progress }: { cfg: LoaderSettings; progress: numbe
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
-            background: cfg.bgGradient
+            background: typeof customStyles.background === "string"
+              ? customStyles.background
+              : cfg.bgGradient
               ? cfg.bgGradient
-              : `radial-gradient(ellipse 60% 50% at 50% 40%, #8b5cf622 0%, transparent 70%)`,
+              : `radial-gradient(ellipse 60% 50% at 50% 40%, ${cfg.progressColor}, transparent 70%)`,
           }}
         />
       )}
@@ -816,8 +817,8 @@ function LoaderPreview({ cfg, progress }: { cfg: LoaderSettings; progress: numbe
           style={{
             width: cfg.imageSize + 40,
             height: cfg.imageSize + 40,
-            boxShadow: `0 0 40px 10px #8b5cf655`,
-            border: `2px solid #8b5cf644`,
+            boxShadow: `0 0 40px 10px color-mix(in srgb, ${cfg.progressColor} 33%, transparent)`,
+            border: `2px solid color-mix(in srgb, ${cfg.progressColor} 27%, transparent)`,
             borderRadius: cfg.imageShape === "rounded-full" ? "9999px" : "1rem",
           }}
         />
@@ -840,7 +841,7 @@ function LoaderPreview({ cfg, progress }: { cfg: LoaderSettings; progress: numbe
                 : "1rem",
             boxShadow:
               cfg.template === "neon"
-                ? `0 0 30px #8b5cf666`
+                ? `0 0 30px ${cfg.progressColor}66`
                 : `0 20px 40px rgba(0,0,0,0.5)`,
           }}
         >
@@ -854,7 +855,7 @@ function LoaderPreview({ cfg, progress }: { cfg: LoaderSettings; progress: numbe
           ) : (
             <div
               className="w-full h-full flex items-center justify-center text-white text-2xl font-bold"
-              style={{ background: `linear-gradient(135deg, #8b5cf6, #6366f1)` }}
+              style={{ background: `linear-gradient(135deg, ${cfg.progressColor}, var(--primary))` }}
             >
               {cfg.title.charAt(0)}
             </div>
@@ -864,8 +865,22 @@ function LoaderPreview({ cfg, progress }: { cfg: LoaderSettings; progress: numbe
         {/* Name */}
         <div className="text-center">
           <p
-            className="font-bold text-lg leading-tight"
-            style={{ color: cfg.progressColor }}
+            className="leading-tight"
+            style={{
+              color: cfg.titleColor || cfg.progressColor,
+              fontSize:
+                cfg.titleSize === "lg" ? "1.125rem"
+                : cfg.titleSize === "xl" ? "1.25rem"
+                : cfg.titleSize === "3xl" ? "1.875rem"
+                : cfg.titleSize === "4xl" ? "2.25rem"
+                : "1.5rem",
+              fontWeight:
+                cfg.titleWeight === "normal" ? 400
+                : cfg.titleWeight === "medium" ? 500
+                : cfg.titleWeight === "semibold" ? 600
+                : cfg.titleWeight === "extrabold" ? 800
+                : 700,
+            }}
           >
             {cfg.title || "Your Name"}
           </p>
@@ -898,7 +913,7 @@ function LoaderPreview({ cfg, progress }: { cfg: LoaderSettings; progress: numbe
                     className="h-full rounded-full transition-all duration-100"
                     style={{
                       width: `${progress}%`,
-                      background: `linear-gradient(90deg, #8b5cf6, #6366f1)`,
+                      background: `linear-gradient(90deg, ${cfg.progressColor}, var(--primary))`,
                     }}
                   />
                 </div>
@@ -914,7 +929,7 @@ function LoaderPreview({ cfg, progress }: { cfg: LoaderSettings; progress: numbe
               <div className="flex justify-center">
                 <div
                   className="w-3 h-3 rounded-full animate-ping"
-                  style={{ backgroundColor: "#8b5cf6" }}
+                  style={{ backgroundColor: cfg.progressColor }}
                 />
               </div>
             )}
@@ -923,7 +938,10 @@ function LoaderPreview({ cfg, progress }: { cfg: LoaderSettings; progress: numbe
               <div className="flex justify-center">
                 <div
                   className="w-6 h-6 rounded-full border-2 border-t-transparent animate-spin"
-                  style={{ borderColor: "#8b5cf644", borderTopColor: "#8b5cf6" }}
+                  style={{
+                    borderColor: `color-mix(in srgb, ${cfg.progressColor} 27%, transparent)`,
+                    borderTopColor: cfg.progressColor,
+                  }}
                 />
               </div>
             )}
@@ -935,7 +953,7 @@ function LoaderPreview({ cfg, progress }: { cfg: LoaderSettings; progress: numbe
                     key={i}
                     className="w-2 h-2 rounded-full animate-bounce"
                     style={{
-                      backgroundColor: "#8b5cf6",
+                      backgroundColor: cfg.progressColor,
                       animationDelay: `${i * 0.15}s`,
                     }}
                   />
@@ -946,7 +964,7 @@ function LoaderPreview({ cfg, progress }: { cfg: LoaderSettings; progress: numbe
             {cfg.loaderType === "percentage" && (
               <p
                 className="text-center text-2xl font-bold tabular-nums"
-                style={{ color: "#8b5cf6" }}
+                style={{ color: cfg.progressColor }}
               >
                 {Math.round(progress)}%
               </p>
@@ -981,7 +999,6 @@ function LoaderEditor({
 }) {
   const [cfg, setCfg] = useState<LoaderSettings>(initial);
   const [previewProgress, setPreviewProgress] = useState(65);
-  const [activeTab, setActiveTab] = useState<"content" | "style" | "animation" | "advanced">("content");
 
   // Animate preview progress bar
   useEffect(() => {
@@ -993,13 +1010,6 @@ function LoaderEditor({
 
   const set = <K extends keyof LoaderSettings>(key: K, value: LoaderSettings[K]) =>
     setCfg((prev) => ({ ...prev, [key]: value }));
-
-  const tabs = [
-    { id: "content", label: "Content", icon: Layers },
-    { id: "style", label: "Style", icon: Monitor },
-    { id: "animation", label: "Animation", icon: Zap },
-    { id: "advanced", label: "Advanced", icon: Edit2 },
-  ] as const;
 
   return (
     <div className="grid xl:grid-cols-[1fr_380px] gap-6">
@@ -1031,33 +1041,11 @@ function LoaderEditor({
           </div>
         </div>
 
-        {/* Tabs */}
-        <div className="flex border-b border-gray-800 px-6">
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-1.5 px-3 py-3 text-xs font-medium border-b-2 transition-all -mb-px ${
-                  activeTab === tab.id
-                    ? "border-indigo-500 text-indigo-400"
-                    : "border-transparent text-gray-500 hover:text-gray-300"
-                }`}
-              >
-                <Icon size={13} />
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Tab content */}
-        <div className="p-6 space-y-5">
+        {/* All loader settings */}
+        <div className="p-6 flex flex-col gap-5">
           {/* ── CONTENT TAB ── */}
-          {activeTab === "content" && (
-            <>
-              <div>
+          <>
+              <div className="order-50">
                 <label className={labelCls}>Loader Name (internal)</label>
                 <input
                   className={inputCls}
@@ -1066,7 +1054,7 @@ function LoaderEditor({
                   placeholder="e.g. Main Loader"
                 />
               </div>
-              <div>
+              <div className="order-6">
                 <label className={labelCls}>Display Title</label>
                 <input
                   className={inputCls}
@@ -1074,10 +1062,43 @@ function LoaderEditor({
                   onChange={(e) => set("title", e.target.value)}
                   placeholder="Asiful Maula Abir"
                 />
+                <div className="grid grid-cols-2 gap-3 mt-4">
+                  <div>
+                    <label className={labelCls}>Font Weight</label>
+                    <select
+                      className={inputCls}
+                      value={cfg.titleWeight || "bold"}
+                      onChange={(e) => set("titleWeight", e.target.value)}
+                    >
+                      {["normal", "medium", "semibold", "bold", "extrabold"].map((weight) => (
+                        <option key={weight} value={weight}>{weight}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className={labelCls}>Font Size</label>
+                    <select
+                      className={inputCls}
+                      value={cfg.titleSize || "2xl"}
+                      onChange={(e) => set("titleSize", e.target.value)}
+                    >
+                      {["lg", "xl", "2xl", "3xl", "4xl"].map((size) => (
+                        <option key={size} value={size}>{size.toUpperCase()}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div className="mt-4">
+                  <label className={labelCls}>Display Title Color</label>
+                  <TitleColorPicker
+                    value={cfg.titleColor || "#ffffff"}
+                    onChange={(c) => set("titleColor", c)}
+                  />
+                </div>
               </div>
 
               {/* ── Subtitle section ── */}
-              <div className="rounded-xl border border-gray-700 bg-gray-800/20 overflow-hidden">
+              <div className="order-9 rounded-xl border border-gray-700 bg-gray-800/20 overflow-hidden">
                 {/* Subtitle header */}
                 <div className="px-4 py-2.5 border-b border-gray-700 bg-gray-800/40">
                   <p className="text-xs font-semibold text-gray-300 uppercase tracking-wide">Subtitle</p>
@@ -1105,7 +1126,7 @@ function LoaderEditor({
 
                   {/* Size + Weight row */}
                   <div className="grid grid-cols-2 gap-3">
-                    <div>
+                    <div className="order-2">
                       <label className={labelCls}>Font Size</label>
                       <div className="grid grid-cols-2 gap-1.5">
                         {(["xs", "sm", "base", "lg"] as const).map((s) => (
@@ -1124,7 +1145,7 @@ function LoaderEditor({
                         ))}
                       </div>
                     </div>
-                    <div>
+                    <div className="order-1">
                       <label className={labelCls}>Font Weight</label>
                       <div className="grid grid-cols-1 gap-1.5">
                         {(["normal", "medium", "semibold"] as const).map((w) => (
@@ -1166,12 +1187,14 @@ function LoaderEditor({
                   </div>
                 </div>
               </div>
-              <ImageUpload
-                label="Profile / Logo Image"
-                currentUrl={cfg.imageUrl}
-                onUpload={(url) => set("imageUrl", url)}
-              />
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-800/40 border border-gray-700">
+              <div className="order-1">
+                <ImageUpload
+                  label="Profile / Logo Image"
+                  currentUrl={cfg.imageUrl}
+                  onUpload={(url) => set("imageUrl", url)}
+                />
+              </div>
+              <div className="order-50 flex items-center gap-3 p-3 rounded-xl bg-gray-800/40 border border-gray-700">
                 <input
                   type="checkbox"
                   id="isActive"
@@ -1184,14 +1207,12 @@ function LoaderEditor({
                   <span className="block text-xs text-gray-500">Only one loader can be active at a time</span>
                 </label>
               </div>
-            </>
-          )}
+          </>
 
           {/* ── STYLE TAB ── */}
-          {activeTab === "style" && (
-            <>
+          <>
               {/* Template */}
-              <div>
+              <div className="order-50">
                 <label className={labelCls}>Template</label>
                 <div className="grid grid-cols-2 gap-2">
                   {TEMPLATES.map((t) => (
@@ -1211,11 +1232,11 @@ function LoaderEditor({
                 </div>
               </div>
 
-              {/* Title text color */}
-              <div>
-                <label className={labelCls}>Title Text Color</label>
+              {/* Loading indicator color */}
+              <div className="order-11">
+                <label className={labelCls}>Loading Indicator Type Color</label>
                 <p className="text-xs text-gray-600 mb-2">
-                  Applies only to the display name/title text
+                  Applies to the selected loading indicator
                 </p>
                 <TitleColorPicker
                   value={cfg.progressColor}
@@ -1224,7 +1245,7 @@ function LoaderEditor({
               </div>
 
               {/* Image shape */}
-              <div>
+              <div className="order-2">
                 <label className={labelCls}>Image Shape</label>
                 <div className="grid grid-cols-2 gap-2">
                   {IMAGE_SHAPES.map((s) => (
@@ -1244,7 +1265,7 @@ function LoaderEditor({
               </div>
 
               {/* Image size */}
-              <div>
+              <div className="order-3">
                 <label className={labelCls}>Image Size — {cfg.imageSize}px</label>
                 <input
                   type="range"
@@ -1260,21 +1281,19 @@ function LoaderEditor({
               </div>
 
               {/* Background gradient */}
-              <div>
+              <div className="order-4">
                 <label className={labelCls}>Background Gradient</label>
                 <GradientPicker
                   value={cfg.bgGradient}
                   onChange={(css) => set("bgGradient", css)}
                 />
               </div>
-            </>
-          )}
+          </>
 
           {/* ── ANIMATION TAB ── */}
-          {activeTab === "animation" && (
-            <>
+          <>
               {/* Loader type */}
-              <div>
+              <div className="order-10">
                 <label className={labelCls}>Loading Indicator Type</label>
                 <div className="grid grid-cols-1 gap-2">
                   {LOADER_TYPES.map((lt) => (
@@ -1295,7 +1314,7 @@ function LoaderEditor({
               </div>
 
               {/* Show/hide progress bar */}
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-800/40 border border-gray-700">
+              <div className="order-50 flex items-center gap-3 p-3 rounded-xl bg-gray-800/40 border border-gray-700">
                 <input
                   type="checkbox"
                   id="showProgressBar"
@@ -1309,7 +1328,7 @@ function LoaderEditor({
               </div>
 
               {/* Show percentage */}
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-800/40 border border-gray-700">
+              <div className="order-50 flex items-center gap-3 p-3 rounded-xl bg-gray-800/40 border border-gray-700">
                 <input
                   type="checkbox"
                   id="showPercentage"
@@ -1323,7 +1342,7 @@ function LoaderEditor({
               </div>
 
               {/* Duration */}
-              <div>
+              <div className="order-12">
                 <label className={labelCls}>
                   Loading Duration
                   <span className="ml-1 normal-case font-normal text-gray-500">
@@ -1345,7 +1364,7 @@ function LoaderEditor({
                     className="flex-1 accent-indigo-500"
                   />
                   {/* Numeric input — edits in seconds, stores ms */}
-                  <div className="relative flex-shrink-0 w-24">
+                  <div className="relative shrink-0 w-24">
                     <input
                       type="number"
                       min={0.1}
@@ -1404,7 +1423,7 @@ function LoaderEditor({
               </div>
 
               {/* Allow skip */}
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-800/40 border border-gray-700">
+              <div className="order-50 flex items-center gap-3 p-3 rounded-xl bg-gray-800/40 border border-gray-700">
                 <input
                   type="checkbox"
                   id="allowSkip"
@@ -1416,14 +1435,12 @@ function LoaderEditor({
                   Allow visitors to skip the loader
                 </label>
               </div>
-            </>
-          )}
+          </>
 
           {/* ── ADVANCED TAB ── */}
-          {activeTab === "advanced" && (
-            <>
+          <>
               {/* Background Style */}
-              <div>
+              <div className="order-5">
                 <label className={labelCls}>Background Style</label>
                 <p className="text-xs text-gray-600 mb-3">
                   Click a style to apply it instantly — no coding required
@@ -1463,8 +1480,7 @@ function LoaderEditor({
                   else set("backgroundStyle", "none");
                 }}
               />
-            </>
-          )}
+          </>
         </div>
       </div>
 
@@ -1733,7 +1749,7 @@ export default function LoaderAdminPage() {
                           </p>
                         </div>
                         <span
-                          className={`flex-shrink-0 px-2 py-0.5 rounded-full text-xs font-medium ${
+                          className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-medium ${
                             loader.isActive
                               ? "bg-green-500/15 text-green-400"
                               : "bg-gray-800 text-gray-500"

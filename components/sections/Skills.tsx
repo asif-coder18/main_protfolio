@@ -3,6 +3,7 @@
 import { motion, useInView } from "framer-motion";
 import { useRef, useEffect, useState } from "react";
 import { Icon } from "@iconify/react";
+import { MaskReveal, Reveal, WordReveal } from "@/components/motion/TextReveal";
 
 interface Skill { name: string; level: number; icon: string; }
 interface Category { _id?: string; title: string; color: string; order: number; skills: Skill[]; }
@@ -37,22 +38,28 @@ const defaultTechIcons: TechIcon[] = [
   { name: "JavaScript", bg: "bg-yellow-500/10", text: "text-yellow-400", symbol: "logos:javascript", order: 2 },
   { name: "TypeScript", bg: "bg-blue-600/10", text: "text-blue-500", symbol: "logos:typescript-icon", order: 3 },
   { name: "React", bg: "bg-cyan-500/10", text: "text-cyan-400", symbol: "logos:react", order: 4 },
-  { name: "Next.js", bg: "bg-gray-500/10", text: "text-[var(--muted)]", symbol: "logos:nextjs-icon", order: 5 },
+  { name: "Next.js", bg: "bg-card", text: "text-muted", symbol: "logos:nextjs-icon", order: 5 },
   { name: "Tailwind", bg: "bg-teal-500/10", text: "text-teal-400", symbol: "logos:tailwindcss-icon", order: 6 },
   { name: "Git", bg: "bg-red-500/10", text: "text-red-400", symbol: "logos:git-icon", order: 7 },
 ];
 
+const yellowColors = {
+  bar: "bg-yellow-400",
+  glow: "shadow-yellow-400/30",
+  badge: "bg-yellow-400/10 text-yellow-300 border-yellow-400/20",
+};
+
 const colorMap: Record<string, { bar: string; glow: string; badge: string }> = {
-  indigo: { bar: "bg-indigo-500", glow: "shadow-indigo-500/30", badge: "bg-indigo-500/10 text-indigo-400 border-indigo-500/20" },
-  purple: { bar: "bg-purple-500", glow: "shadow-purple-500/30", badge: "bg-purple-500/10 text-purple-400 border-purple-500/20" },
-  pink: { bar: "bg-pink-500", glow: "shadow-pink-500/30", badge: "bg-pink-500/10 text-pink-400 border-pink-500/20" },
-  blue: { bar: "bg-blue-500", glow: "shadow-blue-500/30", badge: "bg-blue-500/10 text-blue-400 border-blue-500/20" },
-  green: { bar: "bg-green-500", glow: "shadow-green-500/30", badge: "bg-green-500/10 text-green-400 border-green-500/20" },
-  orange: { bar: "bg-orange-500", glow: "shadow-orange-500/30", badge: "bg-orange-500/10 text-orange-400 border-orange-500/20" },
-  yellow: { bar: "bg-yellow-500", glow: "shadow-yellow-500/30", badge: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20" },
-  cyan: { bar: "bg-cyan-500", glow: "shadow-cyan-500/30", badge: "bg-cyan-500/10 text-cyan-400 border-cyan-500/20" },
-  teal: { bar: "bg-teal-500", glow: "shadow-teal-500/30", badge: "bg-teal-500/10 text-teal-400 border-teal-500/20" },
-  red: { bar: "bg-red-500", glow: "shadow-red-500/30", badge: "bg-red-500/10 text-red-400 border-red-500/20" },
+  indigo: yellowColors,
+  purple: yellowColors,
+  pink: yellowColors,
+  blue: yellowColors,
+  green: yellowColors,
+  orange: yellowColors,
+  yellow: yellowColors,
+  cyan: yellowColors,
+  teal: yellowColors,
+  red: yellowColors,
 };
 
 // Helper to check if string is an Iconify name
@@ -73,9 +80,9 @@ function SkillBar({ name, level, icon, color, delay, isInView }: {
               <span className="text-sm">{icon}</span>
             )}
           </div>
-          <span className="text-sm font-medium text-[var(--foreground)]">{name}</span>
+          <span className="text-sm font-medium text-foreground">{name}</span>
         </div>
-        <span className="text-xs font-semibold text-[var(--muted)]">{level}%</span>
+        <span className="text-xs font-semibold text-muted">{level}%</span>
       </div>
       <div className="h-2 rounded-full bg-[var(--border)] overflow-hidden">
         <motion.div
@@ -108,60 +115,62 @@ export function Skills() {
   }, []);
 
   return (
-    <section id="skills" className="py-24 px-4 sm:px-6 lg:px-8 bg-[var(--card)]">
+    <section id="skills" className="py-24 px-4 sm:px-6 lg:px-8 bg-card">
       <div className="max-w-6xl mx-auto" ref={ref}>
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
+        <Reveal direction="up" className="text-center mb-16">
           <span className="text-indigo-400 text-sm font-semibold tracking-widest uppercase mb-3 block">
-            {meta.badge}
+            <MaskReveal>{meta.badge}</MaskReveal>
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4">
             {meta.highlight && meta.heading.includes(meta.highlight) ? (
               <>
                 {meta.heading.split(meta.highlight)[0]}
-                <span className="gradient-text">{meta.highlight}</span>
+                <WordReveal className="gradient-text">{meta.highlight}</WordReveal>
                 {meta.heading.split(meta.highlight)[1]}
               </>
             ) : (
-              meta.heading
+              <WordReveal>{meta.heading}</WordReveal>
             )}
           </h2>
-          <p className="text-[var(--muted)] max-w-2xl mx-auto text-lg">
+          <p className="text-muted max-w-2xl mx-auto text-lg">
             {meta.description}
           </p>
-        </motion.div>
+        </Reveal>
 
         {/* Tech icons row */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="flex flex-wrap justify-center gap-3 mb-16"
+          className="skills-marquee relative mb-16 overflow-hidden"
         >
-          {techIcons.map((tech, i) => (
-            <motion.div
-              key={tech.name + i}
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={isInView ? { opacity: 1, scale: 1 } : {}}
-              transition={{ duration: 0.4, delay: 0.3 + i * 0.05 }}
-              whileHover={{ scale: 1.1, y: -3 }}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl border ${tech.bg} ${tech.text} border-current/20 text-sm font-semibold cursor-default`}
-            >
-              <div className="w-5 h-5 flex items-center justify-center">
-                {isIconify(tech.symbol) ? (
-                  <Icon icon={tech.symbol} className="w-full h-full" />
-                ) : (
-                  <span className="text-base">{tech.symbol}</span>
-                )}
+          <div className="skills-marquee-track flex w-max gap-3">
+            {[0, 1].map((copy) => (
+              <div
+                key={`skills-copy-${copy}`}
+                className="flex shrink-0 gap-3"
+                aria-hidden={copy === 1}
+              >
+                {techIcons.map((tech, index) => (
+                  <motion.div
+                    key={`${tech.name}-${tech.symbol}-${copy}-${index}`}
+                    whileHover={{ scale: 1.06, y: -3 }}
+                    className={`flex shrink-0 items-center gap-2 rounded-xl border px-4 py-2 ${tech.bg} ${tech.text} border-current/20 text-sm font-semibold cursor-default`}
+                  >
+                    <div className="flex h-5 w-5 items-center justify-center">
+                      {isIconify(tech.symbol) ? (
+                        <Icon icon={tech.symbol} className="h-full w-full" />
+                      ) : (
+                        <span className="text-base">{tech.symbol}</span>
+                      )}
+                    </div>
+                    <span>{tech.name}</span>
+                  </motion.div>
+                ))}
               </div>
-              <span>{tech.name}</span>
-            </motion.div>
-          ))}
+            ))}
+          </div>
         </motion.div>
 
         {/* Skill bars grid */}
@@ -174,7 +183,7 @@ export function Skills() {
                 initial={{ opacity: 0, y: 30 }}
                 animate={isInView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 0.6, delay: 0.4 + catIdx * 0.15 }}
-                className="p-6 rounded-2xl border border-[var(--border)] bg-[var(--background)] hover:border-indigo-500/20 transition-colors duration-300"
+                className="p-6 rounded-2xl border border-border bg-background hover:border-indigo-500/20 transition-colors duration-300"
               >
                 <div className="flex items-center gap-3 mb-6">
                   <span className={`px-3 py-1 rounded-full text-xs font-semibold border ${colors.badge}`}>

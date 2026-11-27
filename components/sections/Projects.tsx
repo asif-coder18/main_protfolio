@@ -4,6 +4,7 @@ import { motion, useInView } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
 import { ExternalLink, Star } from "lucide-react";
 import { GithubIcon } from "@/components/icons/SocialIcons";
+import { Reveal, WordReveal } from "@/components/motion/TextReveal";
 
 interface Project {
   _id: string;
@@ -41,7 +42,7 @@ const defaultProjects: Project[] = [
     _id: "1",
     title: "ShopFlow — E-Commerce Platform",
     description: "A full-featured e-commerce platform with real-time inventory, Stripe payments, and a blazing-fast storefront built with Next.js App Router and server components.",
-    icon: "🛒", imageUrl: "", gradient: "from-indigo-500/20 via-purple-500/10 to-transparent",
+    icon: "🛒", imageUrl: "", gradient: "from-yellow-500/20 via-amber-500/10 to-transparent",
     tags: ["Next.js", "TypeScript", "Stripe", "Prisma", "Tailwind"],
     live: "https://example.com", github: "https://github.com", featured: true, stars: 128,
   },
@@ -57,7 +58,7 @@ const defaultProjects: Project[] = [
     _id: "3",
     title: "WeatherNow — Weather Dashboard",
     description: "A beautiful weather dashboard with animated forecasts, location search, and interactive charts. Uses OpenWeather API with smart caching for performance.",
-    icon: "🌤", imageUrl: "", gradient: "from-cyan-500/20 via-blue-500/10 to-transparent",
+    icon: "🌤", imageUrl: "", gradient: "from-yellow-400/20 via-yellow-400/10 to-transparent",
     tags: ["Next.js", "TypeScript", "Chart.js", "OpenWeather API"],
     live: "https://example.com", github: "https://github.com", featured: false, stars: 67,
   },
@@ -65,7 +66,7 @@ const defaultProjects: Project[] = [
     _id: "4",
     title: "BlogCMS — Headless Blog",
     description: "A headless CMS-powered blog with MDX support, syntax highlighting, dark mode, and a custom admin dashboard. Achieves 100/100 Lighthouse scores.",
-    icon: "✍️", imageUrl: "", gradient: "from-green-500/20 via-teal-500/10 to-transparent",
+    icon: "✍️", imageUrl: "", gradient: "from-yellow-400/20 via-yellow-400/10 to-transparent",
     tags: ["Next.js", "MDX", "Contentlayer", "Tailwind", "Vercel"],
     live: "https://example.com", github: "https://github.com", featured: false, stars: 52,
   },
@@ -151,26 +152,21 @@ export function Projects() {
     <section id="projects" className="py-24 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto" ref={ref}>
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-12"
-        >
+        <Reveal direction="left" className="text-center mb-12">
           <span className="text-indigo-400 text-sm font-semibold tracking-widest uppercase mb-3 block">
             {settings.badgeText}
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4">
             {before}
             {highlighted && (
-              <span className="gradient-text">{highlighted}</span>
+              <WordReveal className="gradient-text">{highlighted}</WordReveal>
             )}
             {after}
           </h2>
-          <p className="text-[var(--muted)] max-w-2xl mx-auto text-lg">
+          <p className="text-muted max-w-2xl mx-auto text-lg">
             {settings.description}
           </p>
-        </motion.div>
+        </Reveal>
 
         {/* Filter tabs */}
         <motion.div
@@ -186,7 +182,7 @@ export function Projects() {
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                 activeFilter === filter
                   ? "bg-indigo-500 text-white shadow-lg shadow-indigo-500/25"
-                  : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--foreground)] hover:border-indigo-500/30"
+                  : "border border-border text-muted hover:text-foreground hover:border-indigo-500/30"
               }`}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
@@ -201,15 +197,38 @@ export function Projects() {
           {filtered.map((project, i) => (
             <motion.article
               key={project._id}
-              initial={{ opacity: 0, y: 30 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
+              initial={{ opacity: 0 }}
+              animate={isInView ? { opacity: 1 } : {}}
               transition={{ duration: 0.6, delay: 0.3 + i * 0.1 }}
               layout
-              className="group relative rounded-2xl border border-[var(--border)] bg-[var(--card)] overflow-hidden hover:border-indigo-500/30 transition-all duration-300 hover:shadow-xl hover:shadow-indigo-500/5"
+              style={{
+                transform: "perspective(1100px) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg)) translateZ(0)",
+                transformStyle: "preserve-3d",
+              }}
+              onMouseMove={(event) => {
+                const rect = event.currentTarget.getBoundingClientRect();
+                const x = (event.clientX - rect.left) / rect.width - 0.5;
+                const y = (event.clientY - rect.top) / rect.height - 0.5;
+                event.currentTarget.style.setProperty("--tilt-x", `${x * 5}deg`);
+                event.currentTarget.style.setProperty("--tilt-y", `${y * -5}deg`);
+                event.currentTarget.style.setProperty("--pointer-x", `${(x + 0.5) * 100}%`);
+                event.currentTarget.style.setProperty("--pointer-y", `${(y + 0.5) * 100}%`);
+              }}
+              onMouseLeave={(event) => {
+                event.currentTarget.style.setProperty("--tilt-x", "0deg");
+                event.currentTarget.style.setProperty("--tilt-y", "0deg");
+              }}
+              className="group relative overflow-hidden rounded-2xl border border-border bg-card transition-[transform,box-shadow,border-color] duration-300 hover:border-indigo-500/30 hover:shadow-xl hover:shadow-indigo-500/5"
             >
+              <div
+                className="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                style={{
+                  background: "radial-gradient(220px circle at var(--pointer-x, 50%) var(--pointer-y, 50%), rgba(var(--accent-rgb),0.16), transparent 70%)",
+                }}
+              />
               {/* Project image / hero */}
               <div
-                className={`relative h-48 bg-gradient-to-br ${project.gradient} flex items-center justify-center overflow-hidden`}
+                className="relative h-48 bg-[var(--primary)] flex items-center justify-center overflow-hidden"
               >
                 {project.imageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -233,14 +252,14 @@ export function Projects() {
                 )}
 
                 {/* Stars */}
-                <div className="absolute top-3 right-3 flex items-center gap-1 px-2.5 py-1 rounded-full glass border border-[var(--border)] text-[var(--muted)] text-xs">
+                <div className="absolute top-3 right-3 flex items-center gap-1 px-2.5 py-1 rounded-full glass border border-border text-muted text-xs">
                   <Star size={10} />
                   {project.stars}
                 </div>
 
                 {/* Hover overlay with links */}
                 <motion.div
-                  className="absolute inset-0 bg-black/60 flex items-center justify-center gap-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                  className="absolute inset-0 bg-[var(--primary)]/60 flex items-center justify-center gap-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                   initial={false}
                 >
                   {project.live && (
@@ -262,7 +281,7 @@ export function Projects() {
                       href={project.github}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-2 px-4 py-2 rounded-lg border border-white/20 text-white text-sm font-medium hover:bg-white/10"
+                      className="flex items-center gap-2 px-4 py-2 rounded-lg border border-border text-foreground text-sm font-medium hover:bg-card"
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
                       onClick={(e) => e.stopPropagation()}
@@ -276,10 +295,10 @@ export function Projects() {
 
               {/* Content */}
               <div className="p-6">
-                <h3 className="text-lg font-bold text-[var(--foreground)] mb-2 group-hover:text-indigo-400 transition-colors duration-200">
+                <h3 className="text-lg font-bold text-foreground mb-2 group-hover:text-indigo-400 transition-colors duration-200">
                   {project.title}
                 </h3>
-                <p className="text-sm text-[var(--muted)] leading-relaxed mb-4">
+                <p className="text-sm text-muted leading-relaxed mb-4">
                   {project.description}
                 </p>
 
@@ -296,13 +315,13 @@ export function Projects() {
                 </div>
 
                 {/* Links */}
-                <div className="flex items-center gap-4 pt-2 border-t border-[var(--border)]">
+                <div className="flex items-center gap-4 pt-2 border-t border-border">
                   {project.live && (
                     <a
                       href={project.live}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 text-sm text-[var(--muted)] hover:text-indigo-400 transition-colors duration-200"
+                      className="flex items-center gap-1.5 text-sm text-muted hover:text-indigo-400 transition-colors duration-200"
                     >
                       <ExternalLink size={14} />
                       Live Demo
@@ -313,7 +332,7 @@ export function Projects() {
                       href={project.github}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-1.5 text-sm text-[var(--muted)] hover:text-[var(--foreground)] transition-colors duration-200"
+                      className="flex items-center gap-1.5 text-sm text-muted hover:text-foreground transition-colors duration-200"
                     >
                       <GithubIcon width={14} height={14} />
                       Source Code

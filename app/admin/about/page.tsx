@@ -8,6 +8,10 @@ import { Save, Plus, Trash2, ToggleLeft, ToggleRight, ArrowUp, ArrowDown } from 
 import { Icon } from "@iconify/react";
 
 interface AboutData {
+  sectionBadge: string;
+  sectionHeading: string;
+  sectionHighlight: string;
+  sectionDescription: string;
   name: string;
   greeting: string;
   title: string;
@@ -30,6 +34,10 @@ interface AboutData {
 }
 
 const defaultData: AboutData = {
+  sectionBadge: "About Me",
+  sectionHeading: "Passionate about",
+  sectionHighlight: "great UX",
+  sectionDescription: "A frontend developer who loves turning ideas into polished digital experiences.",
   name: "Asiful Maula Abir",
   greeting: "Hi there, I'm",
   title: "Frontend Developer",
@@ -178,6 +186,15 @@ export default function AboutAdminPage() {
           <section className="bg-gray-900 border border-gray-800 rounded-2xl p-6 space-y-4">
             <h2 className="font-semibold text-white text-sm border-b border-gray-800 pb-3">Basic Information</h2>
             <div className="grid sm:grid-cols-2 gap-4">
+              <div><label className={labelCls}>About Badge</label>
+                <input className={inputCls} value={data.sectionBadge} onChange={(e) => set("sectionBadge", e.target.value)} /></div>
+              <div><label className={labelCls}>About Heading</label>
+                <input className={inputCls} value={data.sectionHeading} onChange={(e) => set("sectionHeading", e.target.value)} /></div>
+              <div><label className={labelCls}>Heading Highlight</label>
+                <input className={inputCls} value={data.sectionHighlight} onChange={(e) => set("sectionHighlight", e.target.value)} /></div>
+              <div className="sm:col-span-2"><label className={labelCls}>About Description</label>
+                <textarea rows={2} className={`${inputCls} resize-none`} value={data.sectionDescription}
+                  onChange={(e) => set("sectionDescription", e.target.value)} /></div>
               <div><label className={labelCls}>Full Name</label>
                 <input className={inputCls} value={data.name} onChange={(e) => set("name", e.target.value)} /></div>
               <div><label className={labelCls}>Greeting Text</label>
@@ -214,7 +231,7 @@ export default function AboutAdminPage() {
                   <textarea rows={2} className={`${inputCls} resize-none flex-1`} value={para}
                     onChange={(e) => updateBio(i, e.target.value)} placeholder={`Paragraph ${i + 1}`} />
                   <button onClick={() => removeBio(i)}
-                    className="text-gray-600 hover:text-red-400 transition-colors flex-shrink-0 mt-1">
+                    className="text-gray-600 hover:text-red-400 transition-colors shrink-0 mt-1">
                     <Trash2 size={16} />
                   </button>
                 </div>

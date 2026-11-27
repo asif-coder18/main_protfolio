@@ -2,9 +2,13 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
-const SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || "portfolio-admin-secret-change-in-production"
-);
+function getSecret() {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error("Missing required environment variable: JWT_SECRET");
+  }
+  return new TextEncoder().encode(secret);
+}
 
 const COOKIE_NAME = "admin_token";
 const MAX_AGE = 60 * 60 * 24; // 24 hours
@@ -14,12 +18,12 @@ export async function signToken(payload: { id: string; username: string }) {
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("24h")
-    .sign(SECRET);
+    .sign(getSecret());
 }
 
 export async function verifyToken(token: string) {
   try {
-    const { payload } = await jwtVerify(token, SECRET);
+    const { payload } = await jwtVerify(token, getSecret());
     return payload as { id: string; username: string };
   } catch {
     return null;

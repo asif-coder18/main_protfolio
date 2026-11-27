@@ -13,6 +13,11 @@ interface SocialLink {
   icon: string;
 }
 
+interface FooterNavLink {
+  label: string;
+  href: string;
+}
+
 interface ContactInfoData {
   email: string;
   phone: string;
@@ -20,6 +25,10 @@ interface ContactInfoData {
   responseTime: string;
   availableForWork: boolean;
   socialLinks: SocialLink[];
+  footerDescription: string;
+  footerNavigation: FooterNavLink[];
+  footerConnectTitle: string;
+  footerCopyright: string;
 }
 
 const defaultData: ContactInfoData = {
@@ -33,6 +42,17 @@ const defaultData: ContactInfoData = {
     { label: "LinkedIn", href: "https://www.linkedin.com/feed/", username: "Asiful Maula Abir", color: "hover:text-blue-400", icon: "linkedin" },
     { label: "Email", href: "mailto:maulaasiful@gmail.com", username: "maulaasiful@gmail.com", color: "hover:text-indigo-400", icon: "mail" },
   ],
+  footerDescription: "Frontend developer crafting fast, responsive, and user-friendly web applications with Next.js and modern technologies.",
+  footerNavigation: [
+    { label: "Home", href: "#hero" },
+    { label: "About", href: "#about" },
+    { label: "Skills", href: "#skills" },
+    { label: "Projects", href: "#projects" },
+    { label: "Experience", href: "#experience" },
+    { label: "Contact", href: "#contact" },
+  ],
+  footerConnectTitle: "Connect",
+  footerCopyright: "© 2026 Asiful Maula Abir. All rights reserved.",
 };
 
 const inputCls = "w-full px-3 py-2.5 rounded-xl border border-gray-700 bg-gray-800/50 text-white placeholder-gray-600 text-sm focus:outline-none focus:border-indigo-500/60 transition-all";
@@ -73,6 +93,22 @@ export default function ContactAdminPage() {
 
   const removeLink = (i: number) =>
     setData((p) => ({ ...p, socialLinks: p.socialLinks.filter((_, idx) => idx !== i) }));
+
+  const updateFooterNav = (i: number, key: keyof FooterNavLink, value: string) =>
+    setData((p) => {
+      const navigation = [...p.footerNavigation];
+      navigation[i] = { ...navigation[i], [key]: value };
+      return { ...p, footerNavigation: navigation };
+    });
+
+  const addFooterNav = () =>
+    setData((p) => ({
+      ...p,
+      footerNavigation: [...p.footerNavigation, { label: "", href: "#hero" }],
+    }));
+
+  const removeFooterNav = (i: number) =>
+    setData((p) => ({ ...p, footerNavigation: p.footerNavigation.filter((_, idx) => idx !== i) }));
 
   const handleSave = async () => {
     setSaving(true);
@@ -192,6 +228,58 @@ export default function ContactAdminPage() {
             <button onClick={addLink}
               className="flex items-center gap-2 px-4 py-3 rounded-xl border-2 border-dashed border-gray-700 hover:border-indigo-500/50 text-gray-500 hover:text-indigo-400 transition-all w-full justify-center text-sm font-medium">
               <Plus size={16} /> Add Social Link
+            </button>
+          </div>
+        </section>
+
+        {/* Footer Settings */}
+        <section className="bg-gray-900 border border-gray-800 rounded-2xl p-6 space-y-4">
+          <div>
+            <h2 className="font-semibold text-white text-sm">Footer Content</h2>
+            <p className="text-xs text-gray-500 mt-1">Edit the text and navigation shown in the public footer.</p>
+          </div>
+          <div className="space-y-3">
+            <div>
+              <label className={labelCls}>Footer Description</label>
+              <textarea rows={3} className={`${inputCls} resize-none`} value={data.footerDescription}
+                onChange={(e) => set("footerDescription", e.target.value)} />
+            </div>
+            <div className="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label className={labelCls}>Connect Heading</label>
+                <input className={inputCls} value={data.footerConnectTitle}
+                  onChange={(e) => set("footerConnectTitle", e.target.value)} />
+              </div>
+              <div>
+                <label className={labelCls}>Copyright Text</label>
+                <input className={inputCls} value={data.footerCopyright}
+                  onChange={(e) => set("footerCopyright", e.target.value)} />
+              </div>
+            </div>
+          </div>
+          <div className="space-y-3">
+            <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Footer Navigation</h3>
+            {data.footerNavigation.map((link, i) => (
+              <div key={i} className="grid grid-cols-[1fr_1fr_auto] gap-3 items-end">
+                <div>
+                  <label className={labelCls}>Label</label>
+                  <input className={inputCls} value={link.label}
+                    onChange={(e) => updateFooterNav(i, "label", e.target.value)} placeholder="About" />
+                </div>
+                <div>
+                  <label className={labelCls}>Section Link</label>
+                  <input className={inputCls} value={link.href}
+                    onChange={(e) => updateFooterNav(i, "href", e.target.value)} placeholder="#about" />
+                </div>
+                <button type="button" onClick={() => removeFooterNav(i)}
+                  className="h-10 px-3 text-gray-500 hover:text-red-400 transition-colors" aria-label={`Remove ${link.label || "navigation"} link`}>
+                  <Trash2 size={14} />
+                </button>
+              </div>
+            ))}
+            <button type="button" onClick={addFooterNav}
+              className="flex items-center gap-2 px-4 py-3 rounded-xl border-2 border-dashed border-gray-700 hover:border-indigo-500/50 text-gray-500 hover:text-indigo-400 transition-all w-full justify-center text-sm font-medium">
+              <Plus size={16} /> Add Footer Link
             </button>
           </div>
         </section>

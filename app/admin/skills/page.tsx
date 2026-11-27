@@ -163,12 +163,12 @@ export default function SkillsAdminPage() {
         {/* ── Skills Section Settings ── */}
         <div className="bg-gray-900/50 border border-indigo-500/20 rounded-2xl p-6 mb-8 backdrop-blur-sm">
           <div className="flex items-center gap-3 mb-5 pb-4 border-b border-gray-800">
-            <div className="w-8 h-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center flex-shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center shrink-0">
               <Type size={15} className="text-indigo-400" />
             </div>
             <div>
               <p className="text-sm font-semibold text-white">Skills Section Settings</p>
-              <p className="text-xs text-gray-500 mt-0.5">Customize the heading text shown on your portfolio's Skills section</p>
+              <p className="text-xs text-gray-500 mt-0.5">Customize the heading text shown on your portfolio&apos;s Skills section</p>
             </div>
           </div>
 
@@ -241,7 +241,7 @@ export default function SkillsAdminPage() {
               {skillMeta.highlight && skillMeta.heading.includes(skillMeta.highlight)
                 ? <>
                     {skillMeta.heading.split(skillMeta.highlight)[0]}
-                    <span className="bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
+                    <span className="bg-linear-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">
                       {skillMeta.highlight}
                     </span>
                     {skillMeta.heading.split(skillMeta.highlight)[1]}
@@ -337,7 +337,7 @@ export default function SkillsAdminPage() {
                       </select>
                     </div>
                     <div className="pt-5">
-                      <span className={`px-3 py-1.5 rounded-full text-xs font-bold border ${colorBadge[cat.color]} shadow-sm inline-block min-w-[80px] text-center`}>
+                      <span className={`px-3 py-1.5 rounded-full text-xs font-bold border ${colorBadge[cat.color]} shadow-sm inline-block min-w-20 text-center`}>
                         {cat.title || "Preview"}
                       </span>
                     </div>
@@ -423,7 +423,7 @@ export default function SkillsAdminPage() {
                 <div key={bi} className="bg-gray-900/50 border border-gray-800 rounded-2xl p-5 flex items-center gap-4 group backdrop-blur-sm shadow-lg transition-all hover:border-gray-700">
                   <button 
                     onClick={() => openBadgePicker(bi)}
-                    className={`w-14 h-14 rounded-2xl flex items-center justify-center text-2xl font-bold flex-shrink-0 shadow-xl transition-all hover:scale-105 border border-white/5 ${badge.bg} ${badge.text}`}
+                    className={`w-14 h-14 rounded-2xl flex items-center justify-center text-2xl font-bold shrink-0 shadow-xl transition-all hover:scale-105 border border-white/5 ${badge.bg} ${badge.text}`}
                     title="Click to select tech icon"
                   >
                     <Icon icon={badge.icon || "logos:react"} className="w-8 h-8" />

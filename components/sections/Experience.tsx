@@ -3,6 +3,7 @@
 import { motion, useInView } from "framer-motion";
 import { useRef, useEffect, useState } from "react";
 import { Briefcase, GraduationCap, MapPin, Calendar } from "lucide-react";
+import { Reveal, WordReveal } from "@/components/motion/TextReveal";
 
 interface Experience {
   _id: string;
@@ -80,26 +81,21 @@ export function Experience() {
   return (
     <section
       id="experience"
-      className="py-24 px-4 sm:px-6 lg:px-8 bg-[var(--card)]"
+      className="py-24 px-4 sm:px-6 lg:px-8 bg-card"
     >
       <div className="max-w-4xl mx-auto" ref={ref}>
         {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
+        <Reveal direction="right" className="text-center mb-16">
           <span className="text-indigo-400 text-sm font-semibold tracking-widest uppercase mb-3 block">
             Experience
           </span>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4">
-            My <span className="gradient-text">Journey</span>
+            My <WordReveal className="gradient-text">Journey</WordReveal>
           </h2>
-          <p className="text-[var(--muted)] max-w-2xl mx-auto text-lg">
+          <p className="text-muted max-w-2xl mx-auto text-lg">
             A timeline of my professional experience and education.
           </p>
-        </motion.div>
+        </Reveal>
 
         {/* Timeline */}
         <div className="relative">
@@ -132,14 +128,14 @@ export function Experience() {
                     }`}
                   >
                     <motion.div
-                      className="p-5 rounded-2xl border border-[var(--border)] bg-[var(--background)] hover:border-indigo-500/30 transition-all duration-300 group"
+                      className="p-5 rounded-2xl border border-border bg-background hover:border-indigo-500/30 transition-all duration-300 group"
                       whileHover={{ y: -3 }}
                     >
                       {/* Header */}
                       <div className="flex items-start justify-between gap-3 mb-3">
                         <div className="flex items-center gap-2">
                           <div
-                            className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                               exp.type === "work"
                                 ? "bg-indigo-500/10"
                                 : "bg-purple-500/10"
@@ -152,7 +148,7 @@ export function Experience() {
                             )}
                           </div>
                           <div>
-                            <h3 className="font-bold text-[var(--foreground)] text-sm leading-tight group-hover:text-indigo-400 transition-colors duration-200">
+                            <h3 className="font-bold text-foreground text-sm leading-tight group-hover:text-indigo-400 transition-colors duration-200">
                               {exp.title}
                             </h3>
                             <p className="text-indigo-400 text-xs font-medium">
@@ -161,14 +157,14 @@ export function Experience() {
                           </div>
                         </div>
                         {exp.current && (
-                          <span className="flex-shrink-0 px-2 py-0.5 rounded-full bg-green-500/10 text-green-400 text-xs font-medium border border-green-500/20">
+                          <span className="shrink-0 px-2 py-0.5 rounded-full bg-green-500/10 text-green-400 text-xs font-medium border border-green-500/20">
                             Current
                           </span>
                         )}
                       </div>
 
                       {/* Meta */}
-                      <div className="flex flex-wrap gap-3 mb-3 text-xs text-[var(--muted)]">
+                      <div className="flex flex-wrap gap-3 mb-3 text-xs text-muted">
                         {exp.period && (
                           <span className="flex items-center gap-1">
                             <Calendar size={11} />
@@ -184,20 +180,20 @@ export function Experience() {
                       </div>
 
                       {/* Description */}
-                      <p className="text-sm text-[var(--muted)] leading-relaxed mb-4 whitespace-pre-wrap">
+                      <p className="text-sm text-muted leading-relaxed mb-4 whitespace-pre-wrap">
                         {exp.description}
                       </p>
 
                       {/* Key Focus */}
                       {exp.keyFocus && exp.keyFocus.length > 0 && (
                         <div className="mb-4">
-                          <p className="text-xs font-semibold text-[var(--muted)] uppercase tracking-wide mb-2">
+                          <p className="text-xs font-semibold text-muted uppercase tracking-wide mb-2">
                             {exp.type === "education" ? "Key Areas" : "Key Focus"}
                           </p>
                           <ul className="space-y-1">
                             {exp.keyFocus.map((item) => (
-                              <li key={item} className="flex items-center gap-2 text-xs text-[var(--muted)]">
-                                <span className="w-1 h-1 rounded-full bg-indigo-400 flex-shrink-0" />
+                              <li key={item} className="flex items-center gap-2 text-xs text-muted">
+                                <span className="w-1 h-1 rounded-full bg-indigo-400 shrink-0" />
                                 {item}
                               </li>
                             ))}
@@ -211,7 +207,7 @@ export function Experience() {
                           {exp.tags.map((tag) => (
                             <span
                               key={tag}
-                              className="px-2 py-0.5 rounded-md bg-[var(--card)] text-[var(--muted)] text-xs border border-[var(--border)]"
+                              className="px-2 py-0.5 rounded-md bg-card text-muted text-xs border border-border"
                             >
                               {tag}
                             </span>

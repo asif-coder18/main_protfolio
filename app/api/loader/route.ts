@@ -35,7 +35,14 @@ export interface LoaderSettings {
 }
 
 function deserialise(doc: Record<string, unknown>): LoaderSettings {
-  return normalise(doc as Parameters<typeof normalise>[0]) as unknown as LoaderSettings;
+  const loader = normalise(doc as Parameters<typeof normalise>[0]) as unknown as LoaderSettings;
+  return { ...loader, duration: normaliseDuration(loader.duration) };
+}
+
+function normaliseDuration(value: unknown): number {
+  const duration = Number(value);
+  if (!Number.isFinite(duration) || duration <= 0) return 2000;
+  return Math.max(100, duration < 100 ? duration * 1000 : duration);
 }
 
 // GET /api/loader — returns all loaders; ?active=true returns only the active one
@@ -108,7 +115,7 @@ function buildPayload(body: Partial<LoaderSettings>) {
     backgroundStyle: body.backgroundStyle || "none",
     imageShape: body.imageShape || "rounded-2xl",
     imageSize: Number(body.imageSize) || 120,
-    duration: Math.max(100, Number(body.duration) || 2000),
+    duration: normaliseDuration(body.duration),
     showProgressBar: body.showProgressBar !== false,
     showPercentage: !!body.showPercentage,
     allowSkip: !!body.allowSkip,

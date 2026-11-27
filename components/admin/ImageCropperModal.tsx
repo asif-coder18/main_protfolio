@@ -128,13 +128,19 @@ export function ImageCropperModal({
         height: cropBox.height,
       };
 
-      // Display size of image inside container before transforms
-      const imgRect = img.getBoundingClientRect();
+      // Use the untransformed layout size. getBoundingClientRect() includes
+      // zoom and rotation, which would apply those adjustments twice.
+      const baseWidth = img.clientWidth || img.offsetWidth;
+      const baseHeight = img.clientHeight || img.offsetHeight;
+      if (!baseWidth || !baseHeight || !imageNaturalSize.width || !imageNaturalSize.height) {
+        throw new Error("Image dimensions are not ready");
+      }
 
       // Output canvas dimensions proportional to crop area
-      const scaleFactor = Math.max(1, imageNaturalSize.width / (imgRect.width || 1));
-      const outWidth = Math.round(cropRect.width * scaleFactor);
-      const outHeight = Math.round(cropRect.height * scaleFactor);
+      const scaleX = imageNaturalSize.width / baseWidth;
+      const scaleY = imageNaturalSize.height / baseHeight;
+      const outWidth = Math.max(1, Math.round(cropRect.width * scaleX));
+      const outHeight = Math.max(1, Math.round(cropRect.height * scaleY));
 
       canvas.width = outWidth;
       canvas.height = outHeight;
@@ -153,16 +159,16 @@ export function ImageCropperModal({
       const imgCenterX = (containerRect.width / 2) + pan.x;
       const imgCenterY = (containerRect.height / 2) + pan.y;
 
-      const deltaX = (imgCenterX - cropCenterX) * scaleFactor;
-      const deltaY = (imgCenterY - cropCenterY) * scaleFactor;
+      const deltaX = (imgCenterX - cropCenterX) * scaleX;
+      const deltaY = (imgCenterY - cropCenterY) * scaleY;
 
       ctx.translate(deltaX, deltaY);
       ctx.rotate((rotation * Math.PI) / 180);
       ctx.scale(zoom, zoom);
 
       // Draw image centered
-      const drawW = imgRect.width * scaleFactor;
-      const drawH = imgRect.height * scaleFactor;
+      const drawW = baseWidth * scaleX;
+      const drawH = baseHeight * scaleY;
       ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
 
       ctx.restore();

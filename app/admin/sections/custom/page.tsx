@@ -1,16 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
 import { ToastContainer, useToast } from "@/components/admin/Toast";
 import { ImageUpload } from "@/components/admin/ImageUpload";
 import {
-  Plus, Trash2, Save, ChevronUp, ChevronDown, Edit2, X,
+  Plus, Trash2, Save, ChevronUp, ChevronDown,
   Type, AlignLeft, Image as ImageIcon, MousePointerClick,
   LayoutGrid, Share2, Minus, Columns, Loader2, ArrowLeft,
+  Award,
 } from "lucide-react";
-import type { Block, BlockType, CustomSection } from "@/app/api/custom-sections/route";
+import type { Block, BlockType, Certification, CustomSection } from "@/app/api/custom-sections/route";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -24,6 +25,7 @@ const BLOCK_TYPES: { type: BlockType; label: string; icon: React.ReactNode; desc
   { type: "social",    label: "Social Link",  icon: <Share2 size={16} />,           desc: "GitHub, LinkedIn, etc." },
   { type: "divider",   label: "Divider",      icon: <Minus size={16} />,            desc: "Horizontal separator" },
   { type: "grid",      label: "Card Grid",    icon: <Columns size={16} />,          desc: "2 or 3 column card grid" },
+  { type: "certifications", label: "Certifications", icon: <Award size={16} />,     desc: "Add multiple certificates" },
 ];
 
 function emptyBlock(type: BlockType): Block {
@@ -41,6 +43,10 @@ function emptyBlock(type: BlockType): Block {
       { id: uid(), type: "card", title: "Card 2", description: "Description", icon: "🚀" },
       { id: uid(), type: "card", title: "Card 3", description: "Description", icon: "💡" },
     ]};
+    case "certifications": return {
+      ...base,
+      certifications: [],
+    };
     default: return base;
   }
 }
@@ -50,6 +56,9 @@ const labelCls = "block text-[10px] font-bold uppercase tracking-wider text-gray
 const ALIGN_OPTIONS = ["left", "center", "right"] as const;
 const LEVEL_OPTIONS = ["h1", "h2", "h3"] as const;
 const PLATFORM_OPTIONS = ["GitHub","LinkedIn","Twitter","X","YouTube","Instagram","Facebook","TikTok","Discord","Website","Email","Other"];
+const CERTIFICATION_HEADING = "My Professional Certifications";
+const CERTIFICATION_DESCRIPTION =
+  "A collection of certificates and achievements that reflect my continuous learning and professional growth in Full Stack Development, Web Technologies, and AI.";
 
 // ── Block Editor ─────────────────────────────────────────────────────────────
 function BlockEditor({ block, onChange, onDelete, onUp, onDown, isFirst, isLast }: {
@@ -90,6 +99,148 @@ function BlockEditor({ block, onChange, onDelete, onUp, onDown, isFirst, isLast 
               <select className={inputCls} value={block.align ?? "center"} onChange={e => set({ align: e.target.value as Block["align"] })}>
                 {ALIGN_OPTIONS.map(a => <option key={a}>{a}</option>)}
               </select></div>
+          </div>
+        </>}
+
+        {/* CERTIFICATIONS */}
+        {block.type === "certifications" && <>
+          <div className="space-y-3">
+            <button
+              type="button"
+              onClick={() => {
+                const certificate: Certification = {
+                  id: uid(),
+                  title: "",
+                  description: "",
+                  issuer: "",
+                  date: "",
+                  credentialId: "",
+                  credentialUrl: "",
+                  imageUrl: "",
+                };
+                set({ certifications: [...(block.certifications ?? []), certificate] });
+              }}
+              className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-dashed border-indigo-500/40 text-indigo-400 hover:bg-indigo-500/10 transition-colors text-sm font-semibold"
+            >
+              <Plus size={15} /> Add New Certification
+            </button>
+            {(block.certifications ?? []).map((certificate, ci) => (
+              <div key={certificate.id ?? ci} className="bg-gray-800/50 border border-gray-700 rounded-xl p-3 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-gray-400 font-medium">Certificate {ci + 1}</span>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      disabled={ci === 0}
+                      onClick={() => {
+                        const certifications = [...(block.certifications ?? [])];
+                        [certifications[ci - 1], certifications[ci]] = [certifications[ci], certifications[ci - 1]];
+                        set({ certifications });
+                      }}
+                      className="text-gray-600 hover:text-white disabled:opacity-20 transition-colors"
+                      aria-label="Move certificate up"
+                    >
+                      <ChevronUp size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={ci === (block.certifications ?? []).length - 1}
+                      onClick={() => {
+                        const certifications = [...(block.certifications ?? [])];
+                        [certifications[ci], certifications[ci + 1]] = [certifications[ci + 1], certifications[ci]];
+                        set({ certifications });
+                      }}
+                      className="text-gray-600 hover:text-white disabled:opacity-20 transition-colors"
+                      aria-label="Move certificate down"
+                    >
+                      <ChevronDown size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => set({ certifications: (block.certifications ?? []).filter((_, i) => i !== ci) })}
+                      className="ml-1 text-gray-600 hover:text-red-400 transition-colors"
+                      aria-label="Delete certificate"
+                    >
+                      <Trash2 size={12} />
+                    </button>
+                  </div>
+                </div>
+                <ImageUpload
+                  label="Certificate Image"
+                  currentUrl={certificate.imageUrl}
+                  showUrlInput={false}
+                  autoCrop
+                  onUpload={url => {
+                    const certifications = [...(block.certifications ?? [])];
+                    certifications[ci] = { ...certificate, imageUrl: url };
+                    set({ certifications });
+                  }}
+                />
+                <input
+                  className={inputCls}
+                  value={certificate.credentialId ?? ""}
+                  onChange={e => {
+                    const certifications = [...(block.certifications ?? [])];
+                    certifications[ci] = { ...certificate, credentialId: e.target.value };
+                    set({ certifications });
+                  }}
+                  placeholder="Credential ID (optional)"
+                />
+                <input
+                  className={inputCls}
+                  value={certificate.title}
+                  onChange={e => {
+                    const certifications = [...(block.certifications ?? [])];
+                    certifications[ci] = { ...certificate, title: e.target.value };
+                    set({ certifications });
+                  }}
+                  placeholder="Certificate name"
+                />
+                <textarea
+                  rows={3}
+                  className={`${inputCls} resize-none`}
+                  value={certificate.description ?? ""}
+                  onChange={e => {
+                    const certifications = [...(block.certifications ?? [])];
+                    certifications[ci] = { ...certificate, description: e.target.value };
+                    set({ certifications });
+                  }}
+                  placeholder="Certificate description"
+                />
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    className={inputCls}
+                    value={certificate.issuer}
+                    onChange={e => {
+                      const certifications = [...(block.certifications ?? [])];
+                      certifications[ci] = { ...certificate, issuer: e.target.value };
+                      set({ certifications });
+                    }}
+                    placeholder="Issuing organization"
+                  />
+                  <input
+                    className={inputCls}
+                    value={certificate.date}
+                    onChange={e => {
+                      const certifications = [...(block.certifications ?? [])];
+                      certifications[ci] = { ...certificate, date: e.target.value };
+                      set({ certifications });
+                    }}
+                    placeholder="Date"
+                  />
+                </div>
+                <input
+                  className={inputCls}
+                  value={certificate.credentialUrl}
+                  onChange={e => {
+                    const certifications = [...(block.certifications ?? [])];
+                    certifications[ci] = { ...certificate, credentialUrl: e.target.value };
+                    set({ certifications });
+                  }}
+                  placeholder="Credential URL (optional)"
+                />
+              </div>
+            ))}
           </div>
         </>}
 
@@ -229,7 +380,35 @@ export default function CustomSectionBuilderPage() {
         setLabel(data.label);
         setSectionId(data.sectionId);
         setBgColor(data.bgColor ?? "");
-        setBlocks(data.blocks ?? []);
+        const loadedBlocks = data.blocks ?? [];
+        const hasCertificationBlock = loadedBlocks.some((block) => block.type === "certifications");
+        const certificationHeading = loadedBlocks.find(
+          (block) => block.type === "heading" && block.text === CERTIFICATION_HEADING
+        ) ?? {
+          ...emptyBlock("heading"),
+          text: CERTIFICATION_HEADING,
+          level: "h2" as const,
+          align: "center" as const,
+        };
+        const certificationParagraph = loadedBlocks.find(
+          (block) => block.type === "paragraph" && block.text === CERTIFICATION_DESCRIPTION
+        ) ?? {
+          ...emptyBlock("paragraph"),
+          text: CERTIFICATION_DESCRIPTION,
+          align: "center" as const,
+        };
+        const blocksWithCertificationLayout: Block[] = data.sectionId === "certifications"
+          ? [
+              certificationHeading,
+              certificationParagraph,
+              ...loadedBlocks.filter((block) => block !== certificationHeading && block !== certificationParagraph),
+            ]
+          : loadedBlocks;
+        setBlocks(
+          data.sectionId === "certifications" && !hasCertificationBlock
+            ? [...blocksWithCertificationLayout, emptyBlock("certifications")]
+            : blocksWithCertificationLayout
+        );
       })
       .catch(() => toast.error("Load failed", "Could not load section."))
       .finally(() => setLoading(false));
@@ -258,6 +437,7 @@ export default function CustomSectionBuilderPage() {
 
   const handleSave = async () => {
     if (!label.trim()) { toast.error("Name required", "Give this section a name."); return; }
+    if (!sectionId.trim()) { toast.error("Section ID required", "Give this section a valid ID."); return; }
     if (blocks.length === 0) { toast.error("Add blocks", "Add at least one content block."); return; }
 
     setSaving(true);
@@ -270,7 +450,10 @@ export default function CustomSectionBuilderPage() {
           method: "PUT", headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
-        if (!res.ok) throw new Error();
+        if (!res.ok) {
+          const error = await res.json().catch(() => null);
+          throw new Error(error?.error || "Could not update section.");
+        }
         toast.success("Updated!", "Section saved.");
       } else {
         // Create new + add to section-settings
@@ -278,7 +461,10 @@ export default function CustomSectionBuilderPage() {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
-        if (!res.ok) throw new Error();
+        if (!res.ok) {
+          const error = await res.json().catch(() => null);
+          throw new Error(error?.error || "Could not create section.");
+        }
 
         // Also register in section-settings so it appears on homepage
         const settingsRes = await fetch("/api/section-settings");
@@ -295,9 +481,9 @@ export default function CustomSectionBuilderPage() {
         toast.success("Created!", "New section added to your homepage.");
       }
 
-      router.push("/admin/sections");
-    } catch {
-      toast.error("Save failed", "Could not save section.");
+      router.push("/admin");
+    } catch (error) {
+      toast.error("Save failed", error instanceof Error ? error.message : "Could not save section.");
     } finally {
       setSaving(false);
     }
@@ -324,14 +510,25 @@ export default function CustomSectionBuilderPage() {
         <div className="max-w-4xl mx-auto space-y-6">
 
           {/* Back */}
-          <button onClick={() => router.push("/admin/sections")}
+          <button onClick={() => router.push("/admin")}
             className="flex items-center gap-2 text-sm text-gray-500 hover:text-white transition-colors">
-            <ArrowLeft size={14} /> Back to Section Manager
+            <ArrowLeft size={14} /> Back to Dashboard
           </button>
 
           {/* Section meta */}
           <div className="bg-gray-900 border border-gray-800 rounded-2xl p-6 space-y-4">
-            <h3 className="text-sm font-semibold text-white">Section Info</h3>
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-sm font-semibold text-white">Section Info</h3>
+              <button
+                type="button"
+                onClick={handleSave}
+                disabled={saving}
+                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-semibold transition-all"
+              >
+                {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+                {saving ? "Saving…" : "Save Section"}
+              </button>
+            </div>
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
                 <label className={labelCls}>Section Name <span className="text-red-400">*</span></label>

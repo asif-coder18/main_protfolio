@@ -93,13 +93,13 @@ export default function SettingsPage() {
         <div className="space-y-6">
           {/* Header card */}
           <div className="flex items-center gap-4 p-5 bg-gray-900 border border-gray-800 rounded-2xl">
-            <div className="w-12 h-12 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center flex-shrink-0">
+            <div className="w-12 h-12 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center shrink-0">
               <ShieldCheck size={22} className="text-indigo-400" />
             </div>
             <div>
               <p className="text-sm font-semibold text-white">Login Credentials</p>
               <p className="text-xs text-gray-500 mt-0.5">
-                Update your admin username and password. You'll be logged out after saving.
+                Update your admin username and password. You&apos;ll be logged out after saving.
               </p>
             </div>
           </div>
@@ -225,7 +225,7 @@ export default function SettingsPage() {
                   </button>
                 </div>
                 {form.confirmPassword && form.confirmPassword !== form.newPassword && (
-                  <p className="text-xs text-red-400 mt-1">Passwords don't match</p>
+                  <p className="text-xs text-red-400 mt-1">Passwords don&apos;t match</p>
                 )}
                 {form.confirmPassword && form.confirmPassword === form.newPassword && (
                   <p className="text-xs text-green-400 mt-1">✓ Passwords match</p>
@@ -235,9 +235,9 @@ export default function SettingsPage() {
 
             {/* Info note */}
             <div className="flex items-start gap-2.5 p-3 rounded-xl bg-yellow-500/5 border border-yellow-500/15">
-              <LogOut size={14} className="text-yellow-500 flex-shrink-0 mt-0.5" />
+              <LogOut size={14} className="text-yellow-500 shrink-0 mt-0.5" />
               <p className="text-xs text-yellow-500/80">
-                After saving, you'll be automatically logged out and redirected to the login page.
+                After saving, you&apos;ll be automatically logged out and redirected to the login page.
               </p>
             </div>
 

@@ -44,14 +44,14 @@ function ToastItem({ toast, onRemove }: { toast: ToastMessage; onRemove: () => v
       className={`flex items-start gap-3 p-4 rounded-xl border backdrop-blur-sm shadow-xl min-w-72 max-w-sm ${styles[toast.type]}`}
       style={{ animation: "slideInRight 0.3s ease-out" }}
     >
-      <Icon size={18} className="flex-shrink-0 mt-0.5" />
+      <Icon size={18} className="shrink-0 mt-0.5" />
       <div className="flex-1 min-w-0">
         <p className="font-semibold text-sm">{toast.title}</p>
         {toast.message && (
           <p className="text-xs mt-0.5 opacity-80">{toast.message}</p>
         )}
       </div>
-      <button onClick={onRemove} className="flex-shrink-0 opacity-60 hover:opacity-100 transition-opacity">
+      <button onClick={onRemove} className="shrink-0 opacity-60 hover:opacity-100 transition-opacity">
         <X size={14} />
       </button>
     </div>

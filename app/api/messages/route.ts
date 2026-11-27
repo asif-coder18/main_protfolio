@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
     }
 
     const db = getDatabases();
-    const doc = await db.createDocument(DATABASE_ID, COLLECTIONS.MESSAGES, ID.unique(), {
+    await db.createDocument(DATABASE_ID, COLLECTIONS.MESSAGES, ID.unique(), {
       name,
       email,
       subject: subject ?? "",
